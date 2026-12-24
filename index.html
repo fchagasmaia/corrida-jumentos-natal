@@ -277,6 +277,7 @@
           <summary class="font-bold cursor-pointer">Como jogar</summary>
           <ul class="mt-1.5 flex flex-col gap-1 font-medium">
             <li>👆 <b>Embalar</b> (botão, pista ou Espaço): toque no ritmo e fique na faixa verde. Se encher a barra, o jumento empaca!</li>
+            <li>🏆 Cada corrida vale pontos: 3 para o 1º, 2 para o 2º e 1 para o 3º. A soma da sala é o placar da noite.</li>
             <li>🚦 Toque logo depois do sinal verde para a largada perfeita.</li>
           </ul>
         </details>
@@ -334,11 +335,20 @@
         <p id="end-time" class="text-sm font-bold text-[#7f4f24]"></p>
 
         <!-- Ranking Ao Vivo -->
-        <div class="bg-[#fae1b8] border-[3px] border-[#2c1810] rounded-2xl p-3 text-left max-h-52 overflow-y-auto">
-          <p class="text-xs font-bold uppercase text-[#7f4f24] mb-2">Classificação da Família</p>
+        <div class="bg-[#fae1b8] border-[3px] border-[#2c1810] rounded-2xl p-3 text-left max-h-44 overflow-y-auto shrink-0">
+          <p class="text-xs font-bold uppercase text-[#7f4f24] mb-2">Classificação da corrida</p>
           <div id="podium-list" class="flex flex-col gap-1.5">
             <!-- Dinâmico -->
           </div>
+        </div>
+
+        <!-- Placar da noite: soma das corridas desta sala -->
+        <div id="score-box" class="hidden bg-[#2d6a4f] border-[3px] border-[#2c1810] rounded-2xl p-3 text-left">
+          <div class="flex justify-between items-baseline mb-1.5 text-[#fdf0d5]">
+            <p class="text-xs font-bold uppercase">🎄 Placar da noite</p>
+            <p id="score-leader" class="text-xs font-bold text-[#fcbf49]"></p>
+          </div>
+          <div id="score-list" class="flex flex-col gap-1 max-h-32 overflow-y-auto"></div>
         </div>
 
         <button id="btn-host-restart" class="hidden btn-sertao green-btn w-full py-3.5 rounded-2xl font-cordel text-xl text-[#fdf0d5] disabled:opacity-60 cursor-pointer">
@@ -411,6 +421,9 @@
       endBadge: document.getElementById('end-badge'),
       endTitle: document.getElementById('end-title'),
       endTime: document.getElementById('end-time'),
+      scoreBox: document.getElementById('score-box'),
+      scoreList: document.getElementById('score-list'),
+      scoreLeader: document.getElementById('score-leader'),
       btnTapText: document.getElementById('btn-tap-text'),
       screenMenu: document.getElementById('screen-menu'),
       inputName: document.getElementById('input-name'),
@@ -1971,6 +1984,82 @@
       } catch (e) { console.warn('Falha ao enviar progresso:', e.code || e); }
     }
 
+    // =============================================
+    // PLACAR DA NOITE
+    // Cada jogador guarda a própria soma (score). Os pontos da corrida atual são calculados na
+    // hora, pelos tempos de chegada, e entram na soma quando todos chegam ou a próxima corrida começa.
+    // =============================================
+    const RACE_POINTS = [3, 2, 1];
+    let raceResults = {};         // uid -> tempo de chegada (continua valendo se a pessoa sair)
+    let raceRunners = new Set();  // quem correu: sozinho na pista não vale ponto
+    let myScore = { score: 0, wins: 0, settled: 0 };
+
+    function loadScore(code) {
+      try { myScore = { score: 0, wins: 0, settled: 0, ...JSON.parse(store.get('placar_' + code) || '{}') }; }
+      catch { myScore = { score: 0, wins: 0, settled: 0 }; }
+    }
+
+    function trackResult(id, p) {
+      if (!startTimestamp || p.race !== startTimestamp) return;
+      raceRunners.add(id);
+      if (p.finished && p.finishTime) raceResults[id] = p.finishTime;
+    }
+
+    function racePlace(id) {
+      if (!(id in raceResults)) return -1;
+      return Object.keys(raceResults)
+        .sort((a, b) => raceResults[a] - raceResults[b] || (a < b ? -1 : 1))
+        .indexOf(id);
+    }
+
+    const racePoints = (id) => raceRunners.size < 2 ? 0 : (RACE_POINTS[racePlace(id)] || 0);
+
+    function nightTotals(id) {
+      const p = id === myId() ? myScore : remotePlayers[id] || {};
+      const open = p.settled !== startTimestamp; // corrida atual ainda não entrou na soma
+      const pts = open ? racePoints(id) : 0;
+      return { points: (p.score || 0) + pts, wins: (p.wins || 0) + (open && pts === RACE_POINTS[0] ? 1 : 0) };
+    }
+
+    // Fecha a corrida atual na minha soma. Vale uma vez por corrida.
+    function settleRace(code) {
+      const id = myId();
+      if (solo || !code || !startTimestamp || !(id in raceResults) || myScore.settled === startTimestamp) return false;
+      const { points, wins } = nightTotals(id);
+      myScore = { score: points, wins, settled: startTimestamp };
+      store.set('placar_' + code, JSON.stringify(myScore)); // sobrevive a recarregar a página
+      return true;
+    }
+
+    function saveScore() {
+      if (!settleRace(currentRoomCode)) return;
+      updateDoc(playerDocRef(currentRoomCode, currentUser.uid), { ...myScore })
+        .catch(e => console.warn('Falha ao gravar o placar:', e.code || e));
+    }
+
+    function renderScoreboard() {
+      if (gameState === 'finished' && [...raceRunners].every(id => id in raceResults || !sortedPlayerIds.includes(id))) saveScore();
+      const rows = sortedPlayerIds.map(id => ({ id, p: remotePlayers[id], ...nightTotals(id) }))
+        .sort((a, b) => b.points - a.points || b.wins - a.wins);
+      const show = !solo && rows.length > 0 && rows[0].points > 0;
+      dom.scoreBox.classList.toggle('hidden', !show);
+      if (!show) return;
+      const tied = rows.length > 1 && rows[1].points === rows[0].points && rows[1].wins === rows[0].wins;
+      dom.scoreLeader.textContent = tied ? 'Empate na ponta!' : `👑 ${rows[0].p.name || 'Jogador'}`;
+      dom.scoreList.replaceChildren(...rows.map((r, i) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between rounded-lg px-2.5 py-1 text-sm font-bold text-[#2c1810] ${r.id === myId() ? 'bg-[#fcbf49]' : 'bg-[#fdf0d5]'}`;
+        const name = document.createElement('span');
+        name.className = 'truncate';
+        name.textContent = `${i + 1}. ${r.p.name || 'Jogador'}`;
+        const pts = document.createElement('span');
+        pts.className = 'shrink-0 pl-2';
+        pts.textContent = `${r.wins ? `🥇×${r.wins} · ` : ''}${r.points} pt${r.points === 1 ? '' : 's'}`;
+        row.append(name, pts);
+        return row;
+      }));
+    }
+
     function newPlayerDoc(name) {
       return {
         name,
@@ -1979,6 +2068,7 @@
         race: 0, x: 0, speed: 0,
         finished: false,
         finishTime: null,
+        ...myScore,
         seen: serverTimestamp()
       };
     }
@@ -2096,6 +2186,7 @@
             _visSpeed: old?._visSpeed ?? 0,
             _recvAt: performance.now()
           };
+          if (id !== myId()) trackResult(id, remotePlayers[id]);
         });
         refreshPlayers();
       }, (err) => console.error('Players listener error:', err));
@@ -2188,7 +2279,8 @@
 
         const roleEl = document.createElement('span');
         roleEl.className = `text-[10px] font-bold uppercase ${isRoomHost ? 'text-[#c1121f]' : 'text-[#2d6a4f]'}`;
-        roleEl.textContent = isRoomHost ? '👑 Anfitrião' : '🎅 Pronto';
+        const { points } = nightTotals(uid);
+        roleEl.textContent = (points ? `${points} pts · ` : '') + (isRoomHost ? '👑 Anfitrião' : '🎅 Pronto');
 
         row.append(left, roleEl);
         frag.appendChild(row);
@@ -2199,6 +2291,9 @@
     function startSyncedCountdown(ts) {
       SoundFX.init();
       SoundFX.startForro();
+      saveScore();
+      raceResults = {};
+      raceRunners = new Set();
       startTimestamp = ts;
       lastBeepStep = -1;
       localFinished = false;
@@ -2247,6 +2342,8 @@
 
     function openPodiumView() {
       gameState = 'finished';
+      raceRunners.add(myId());
+      raceResults[myId()] = myPlayer.finishTime;
       dom.empacouBanner.classList.add('hidden');
       const won = !sortedPlayerIds.some(id => id !== myId() && raceDone(remotePlayers[id]));
       if (!SoundFX.musicMuted) SoundFX.setMusicVolume(0.12);
@@ -2301,12 +2398,14 @@
 
         const scoreEl = document.createElement('span');
         scoreEl.className = 'font-cordel text-sm text-[#c1121f]';
-        scoreEl.textContent = p.finished ? `${p.finishTime}s` : `${Math.floor(p.x || 0)}m`;
+        const pts = solo ? 0 : racePoints(p.id);
+        scoreEl.textContent = (p.finished ? `${p.finishTime}s` : `${Math.floor(p.x || 0)}m`) + (pts ? ` · +${pts}` : '');
 
         row.append(left, scoreEl);
         frag.appendChild(row);
       });
       list.replaceChildren(frag);
+      renderScoreboard();
     }
 
     async function startOrRestartRace() {
@@ -2341,6 +2440,7 @@
       SoundFX.stopForro();
       clearMinimapDots();
       const code = currentRoomCode;
+      settleRace(code);
       const leaving = code && currentUser && !solo ? removeMeFromRoom(code) : null;
       currentRoomCode = null;
       roomData = null;
@@ -2384,6 +2484,7 @@
       SoundFX.init(); // o celular só libera som a partir de um toque
       setMenuBusy(true);
       const code = generateRoomCode();
+      loadScore(code);
       try {
         const batch = writeBatch(db);
         batch.set(roomDocRef(code), {
@@ -2414,6 +2515,7 @@
         if (!snap.exists()) {
           showMenuError('Sala não encontrada!');
         } else {
+          loadScore(code);
           const t0 = Date.now();
           await setDoc(playerDocRef(code, currentUser.uid), newPlayerDoc(playerName()));
           await syncClock(code, t0, Date.now());
@@ -2527,7 +2629,9 @@
 
     // Fechou a aba: tenta sair da sala. Se o aviso não chegar, GHOST_MS resolve.
     window.addEventListener('pagehide', () => {
-      if (currentRoomCode && currentUser && !solo) removeMeFromRoom(currentRoomCode).catch(() => {});
+      if (!currentRoomCode || !currentUser || solo) return;
+      settleRace(currentRoomCode);
+      removeMeFromRoom(currentRoomCode).catch(() => {});
     });
     window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
