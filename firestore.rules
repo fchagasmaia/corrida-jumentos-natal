@@ -1,0 +1,24 @@
+rules_version = '2';
+// Cole em: Firebase Console > Firestore Database > Regras > Publicar
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/corrida-jumentos-natal/public/data/natal_rooms/{code} {
+      function logado() { return request.auth != null; }
+      function naSala() {
+        return logado() && exists(/databases/$(database)/documents/artifacts/corrida-jumentos-natal/public/data/natal_rooms/$(code)/players/$(request.auth.uid));
+      }
+
+      allow get: if logado();
+      allow create: if logado() && request.resource.data.hostId == request.auth.uid;
+      allow update, delete: if naSala();
+
+      // Cada pessoa só grava o próprio jumento
+      match /players/{uid} {
+        allow read: if logado();
+        allow create, update: if logado() && request.auth.uid == uid
+          && request.resource.data.name is string && request.resource.data.name.size() <= 14;
+        allow delete: if logado() && request.auth.uid == uid;
+      }
+    }
+  }
+}
