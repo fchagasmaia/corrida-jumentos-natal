@@ -150,7 +150,7 @@
 
       <!-- Minimapa Dinâmico -->
       <div class="cordel-card rounded-xl px-3 py-1.5 bg-[#fdf0d5]/95">
-        <div id="minimap-track" class="relative h-5 w-full bg-[#e6ccb2] rounded-full border-2 border-[#2c1810]">
+        <div id="minimap-track" class="relative h-5 w-full bg-[#e6ccb2] rounded-full border-2 border-[#2c1810] overflow-hidden">
           <div class="absolute right-0 top-0 bottom-0 w-2.5 bg-[#2c1810] rounded-r-full flex flex-col justify-between overflow-hidden">
             <span class="w-full h-1 bg-[#fdf0d5]"></span>
             <span class="w-full h-1 bg-[#fdf0d5]"></span>
@@ -203,7 +203,7 @@
         <div class="relative h-5 sm:h-6 w-full bg-[#2c1810] rounded-full border-2 border-[#fdf0d5]/40 overflow-hidden">
           <div class="absolute top-0 bottom-0 bg-[#2d6a4f]/65 border-x-2 border-[#80ed99]" style="left: 48%; width: 30%;"></div>
           <div class="absolute top-0 bottom-0 bg-[#c1121f]/55" style="left: 78%; width: 22%;"></div>
-          <div id="teimosia-fill" class="h-full rounded-full transition-all duration-75" style="width: 0%; background: linear-gradient(90deg, #e9c46a, #f4a261);"></div>
+          <div id="teimosia-fill" class="h-full rounded-full" style="width: 0%; background: linear-gradient(90deg, #e9c46a, #f4a261);"></div>
         </div>
       </div>
 
@@ -229,7 +229,7 @@
         <div class="text-left">
           <label class="text-xs font-bold text-[#7f4f24] uppercase ml-1">Seu Apelido</label>
           <input id="input-name" type="text" maxlength="14" placeholder="Ex: Tio Zé, Bia, Painho..."
-            class="w-full mt-0.5 px-3 py-2 rounded-xl border-3 border-[#2c1810] bg-white font-bold text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]"
+            class="w-full mt-0.5 px-3 py-2 rounded-xl border-[3px] border-[#2c1810] bg-white font-bold text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]"
             value="Sertanejo">
         </div>
 
@@ -258,7 +258,7 @@
         <!-- Entrar com Código -->
         <div class="flex gap-2">
           <input id="input-room-code" type="text" maxlength="5" placeholder="CÓDIGO"
-            class="w-28 sm:w-32 px-3 py-2.5 rounded-xl border-3 border-[#2c1810] bg-white font-cordel text-center text-lg uppercase text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]">
+            class="w-28 sm:w-32 px-3 py-2.5 rounded-xl border-[3px] border-[#2c1810] bg-white font-cordel text-center text-lg uppercase text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]">
           <button id="btn-join-room" disabled class="btn-sertao flex-1 py-2.5 rounded-2xl font-cordel text-base sm:text-lg text-[#fdf0d5] disabled:opacity-50 cursor-pointer">
             ENTRAR
           </button>
@@ -279,7 +279,7 @@
         <div>
           <p class="text-xs font-bold text-[#7f4f24] uppercase">Código para a família entrar:</p>
           <div class="flex items-center justify-center gap-2 mt-1">
-            <span id="lobby-room-code" class="font-cordel text-4xl tracking-widest text-[#c1121f] bg-white border-3 border-[#2c1810] rounded-2xl px-5 py-1.5">----</span>
+            <span id="lobby-room-code" class="font-cordel text-4xl tracking-widest text-[#c1121f] bg-white border-[3px] border-[#2c1810] rounded-2xl px-5 py-1.5">----</span>
             <button id="btn-copy-code" class="cordel-card rounded-xl px-3 py-2 text-sm font-bold bg-[#fcbf49] hover:brightness-105 cursor-pointer" title="Copiar código">
               📋
             </button>
@@ -288,7 +288,7 @@
         </div>
 
         <!-- Lista de Jogadores -->
-        <div class="bg-[#fae1b8] border-3 border-[#2c1810] rounded-2xl p-3 text-left max-h-48 overflow-y-auto">
+        <div class="bg-[#fae1b8] border-[3px] border-[#2c1810] rounded-2xl p-3 text-left max-h-48 overflow-y-auto">
           <div class="flex justify-between items-center mb-2">
             <span class="text-xs font-bold uppercase text-[#7f4f24]">Competidores</span>
             <span id="lobby-count" class="text-xs font-bold text-[#2d6a4f]">0 jogadores</span>
@@ -315,7 +315,7 @@
         <h2 id="end-title" class="font-cordel text-3xl text-[#c1121f]">FIM DA CORRIDA!</h2>
 
         <!-- Ranking Ao Vivo -->
-        <div class="bg-[#fae1b8] border-3 border-[#2c1810] rounded-2xl p-3 text-left max-h-52 overflow-y-auto">
+        <div class="bg-[#fae1b8] border-[3px] border-[#2c1810] rounded-2xl p-3 text-left max-h-52 overflow-y-auto">
           <p class="text-xs font-bold uppercase text-[#7f4f24] mb-2">Classificação da Família</p>
           <div id="podium-list" class="flex flex-col gap-1.5">
             <!-- Dinâmico -->
@@ -340,24 +340,78 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =============================================
     // INICIALIZAÇÃO FIREBASE
     // =============================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'corrida-jumentos-natal';
     const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "corrida-jumentos-natal.firebaseapp.com",
-  projectId: "corrida-jumentos-natal",
-  storageBucket: "corrida-jumentos-natal.firebasestorage.app",
-  messagingSenderId: "188388246768",
-  appId: "1:188388246768:web:55aa184df9adbfff19ee35"
-};
+      apiKey: "AIzaSyBtso6BAfc2LQHAkN_h7JjrKqSTYOyPP80",
+      authDomain: "corrida-jumentos-natal.firebaseapp.com",
+      projectId: "corrida-jumentos-natal",
+      storageBucket: "corrida-jumentos-natal.firebasestorage.app",
+      messagingSenderId: "188388246768",
+      appId: "1:188388246768:web:55aa184df9adbfff19ee35"
+    };
 
-const appId = "corrida-jumentos-natal";);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    // Cache de elementos DOM (evita getElementById em 60 fps)
+    const dom = {
+      hud: document.getElementById('hud'),
+      hudPos: document.getElementById('hud-pos'),
+      hudDist: document.getElementById('hud-dist'),
+      hudRoomCode: document.getElementById('hud-room-code'),
+      turboBadge: document.getElementById('turbo-badge'),
+      minimapTrack: document.getElementById('minimap-track'),
+      canvasWrapper: document.getElementById('canvas-wrapper'),
+      canvas: document.getElementById('gameCanvas'),
+      semaphoreOverlay: document.getElementById('semaphore-overlay'),
+      semaphoreText: document.getElementById('semaphore-text'),
+      lights: [
+        document.getElementById('light-1'),
+        document.getElementById('light-2'),
+        document.getElementById('light-3'),
+        document.getElementById('light-go')
+      ],
+      feedbackToast: document.getElementById('feedback-toast'),
+      feedbackBox: document.getElementById('feedback-box'),
+      empacouBanner: document.getElementById('empacou-banner'),
+      controlsPanel: document.getElementById('controls-panel'),
+      teimosiaStatus: document.getElementById('teimosia-status'),
+      teimosiaFill: document.getElementById('teimosia-fill'),
+      btnTap: document.getElementById('btn-tap'),
+      btnTapText: document.getElementById('btn-tap-text'),
+      screenMenu: document.getElementById('screen-menu'),
+      inputName: document.getElementById('input-name'),
+      skinPicker: document.getElementById('skin-picker'),
+      authStatus: document.getElementById('auth-status'),
+      btnCreateRoom: document.getElementById('btn-create-room'),
+      inputRoomCode: document.getElementById('input-room-code'),
+      btnJoinRoom: document.getElementById('btn-join-room'),
+      menuError: document.getElementById('menu-error'),
+      screenLobby: document.getElementById('screen-lobby'),
+      btnLeaveRoom: document.getElementById('btn-leave-room'),
+      lobbyRoomCode: document.getElementById('lobby-room-code'),
+      btnCopyCode: document.getElementById('btn-copy-code'),
+      copyFeedback: document.getElementById('copy-feedback'),
+      lobbyCount: document.getElementById('lobby-count'),
+      lobbyPlayersList: document.getElementById('lobby-players-list'),
+      btnHostStart: document.getElementById('btn-host-start'),
+      guestWaitMsg: document.getElementById('guest-wait-msg'),
+      screenEnd: document.getElementById('screen-end'),
+      podiumList: document.getElementById('podium-list'),
+      btnHostRestart: document.getElementById('btn-host-restart'),
+      guestRestartMsg: document.getElementById('guest-restart-msg'),
+      btnBackMenu: document.getElementById('btn-back-menu'),
+      btnMusic: document.getElementById('btn-music'),
+      musicIcon: document.getElementById('music-icon'),
+      btnMute: document.getElementById('btn-mute'),
+      muteIcon: document.getElementById('mute-icon')
+    };
 
     let currentUser = null;
     let currentRoomCode = null;
@@ -366,7 +420,10 @@ const appId = "corrida-jumentos-natal";);
     let playersUnsub = null;
     let syncInterval = null;
     let roomData = null;
-    let remotePlayers = {}; // uid -> data
+    let remotePlayers = {}; // uid -> data + _displayX/_anim/_prevX
+    let sortedPlayerIds = []; // atualizado apenas no snapshot
+    let lastPushedX = -1;
+    const minimapDots = new Map(); // uid -> element
 
     // =============================================
     // SKINS DE JUMENTOS
@@ -380,27 +437,46 @@ const appId = "corrida-jumentos-natal";);
     ];
     let selectedSkin = SKINS[0];
 
-    const skinPicker = document.getElementById('skin-picker');
     SKINS.forEach((skin, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `rounded-xl p-1.5 border-3 border-[#2c1810] flex flex-col items-center justify-center transition cursor-pointer ${i === 0 ? 'bg-[#fcbf49] scale-105' : 'bg-white'}`;
-      btn.innerHTML = `<span class="text-lg leading-none">${skin.emoji}</span><span class="text-[9px] font-bold mt-0.5">${skin.name}</span>`;
+      btn.className = `rounded-xl p-1.5 border-[3px] border-[#2c1810] flex flex-col items-center justify-center transition cursor-pointer ${i === 0 ? 'bg-[#fcbf49] scale-105' : 'bg-white'}`;
+      const emojiSpan = document.createElement('span');
+      emojiSpan.className = 'text-lg leading-none';
+      emojiSpan.textContent = skin.emoji;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'text-[9px] font-bold mt-0.5';
+      nameSpan.textContent = skin.name;
+      btn.append(emojiSpan, nameSpan);
+
       btn.addEventListener('click', () => {
         selectedSkin = skin;
-        Array.from(skinPicker.children).forEach(el => {
+        for (const el of dom.skinPicker.children) {
           el.classList.remove('bg-[#fcbf49]', 'scale-105');
           el.classList.add('bg-white');
-        });
+        }
         btn.classList.remove('bg-white');
         btn.classList.add('bg-[#fcbf49]', 'scale-105');
       });
-      skinPicker.appendChild(btn);
+      dom.skinPicker.appendChild(btn);
     });
 
     // =============================================
-    // ÁUDIO: FORRÓ PÉ DE SERRA 156 BPM + SINOS NATALINOS
+    // ÁUDIO: FORRÓ PÉ DE SERRA 156 BPM (Lookahead Scheduler)
     // =============================================
+    const MELODY = {
+      0: 587.33, 2: 659.25, 3: 739.99, 4: 880.00, 6: 739.99, 8: 659.25, 10: 587.33, 12: 739.99, 14: 659.25,
+      16: 554.37, 18: 659.25, 20: 783.99, 22: 659.25, 24: 554.37, 26: 440.00, 28: 554.37, 30: 659.25,
+      32: 783.99, 34: 880.00, 36: 987.77, 38: 880.00, 40: 783.99, 42: 659.25, 44: 587.33, 46: 783.99,
+      48: 659.25, 50: 554.37, 52: 523.25, 54: 554.37, 56: 659.25, 58: 783.99, 60: 659.25, 62: 554.37
+    };
+    const BASS_LINE = {
+      0: 146.83, 6: 220.00, 8: 146.83, 14: 185.00,
+      16: 110.00, 22: 164.81, 24: 110.00, 30: 138.59,
+      32: 196.00, 38: 146.83, 40: 196.00, 46: 164.81,
+      48: 110.00, 54: 164.81, 56: 138.59, 62: 164.81
+    };
+
     const SoundFX = {
       ctx: null,
       muted: false,
@@ -408,7 +484,8 @@ const appId = "corrida-jumentos-natal";);
       musicGain: null,
       noiseBuffer: null,
       isPlayingMusic: false,
-      musicTimer: null,
+      schedulerTimer: null,
+      nextNoteTime: 0,
       stepIndex: 0,
       bpm: 156,
       init() {
@@ -420,7 +497,7 @@ const appId = "corrida-jumentos-natal";);
             this.musicGain.gain.value = 0.28;
             this.musicGain.connect(this.ctx.destination);
             const sr = this.ctx.sampleRate;
-            this.noiseBuffer = this.ctx.createBuffer(1, sr * 0.2, sr);
+            this.noiseBuffer = this.ctx.createBuffer(1, Math.floor(sr * 0.2), sr);
             const data = this.noiseBuffer.getChannelData(0);
             for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
           }
@@ -434,39 +511,41 @@ const appId = "corrida-jumentos-natal";);
         if (this.isPlayingMusic) return;
         this.isPlayingMusic = true;
         this.stepIndex = 0;
-        const stepMs = (60 / this.bpm / 4) * 1000;
-        const self = this;
-
-        const melody = {
-          0: 587.33, 2: 659.25, 3: 739.99, 4: 880.00, 6: 739.99, 8: 659.25, 10: 587.33, 12: 739.99, 14: 659.25,
-          16: 554.37, 18: 659.25, 20: 783.99, 22: 659.25, 24: 554.37, 26: 440.00, 28: 554.37, 30: 659.25,
-          32: 783.99, 34: 880.00, 36: 987.77, 38: 880.00, 40: 783.99, 42: 659.25, 44: 587.33, 46: 783.99,
-          48: 659.25, 50: 554.37, 52: 523.25, 54: 554.37, 56: 659.25, 58: 783.99, 60: 659.25, 62: 554.37
-        };
-        const bassLine = {
-          0: 146.83, 6: 220.00, 8: 146.83, 14: 185.00,
-          16: 110.00, 22: 164.81, 24: 110.00, 30: 138.59,
-          32: 196.00, 38: 146.83, 40: 196.00, 46: 164.81,
-          48: 110.00, 54: 164.81, 56: 138.59, 62: 164.81
-        };
-
-        this.musicTimer = setInterval(() => {
-          if (!self.isPlayingMusic || !self.ctx || self.ctx.state !== 'running') return;
-          const step = self.stepIndex % 64;
-          const beatStep = step % 16;
-          const now = self.ctx.currentTime;
-
-          if (beatStep === 0 || beatStep === 6 || beatStep === 8) self.playZabumba(now, beatStep === 0 ? 0.95 : 0.72);
-          if (beatStep === 3 || beatStep === 11 || beatStep === 14) self.playBacalhau(now, beatStep === 14 ? 0.4 : 0.55);
-          if (beatStep % 2 === 0 || beatStep === 3 || beatStep === 7 || beatStep === 11 || beatStep === 15) {
-            self.playTriangle(now, beatStep === 2 || beatStep === 6 || beatStep === 10 || beatStep === 14);
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+        this.scheduleLoop();
+      },
+      stopForro() {
+        this.isPlayingMusic = false;
+        if (this.schedulerTimer) {
+          clearTimeout(this.schedulerTimer);
+          this.schedulerTimer = null;
+        }
+      },
+      scheduleLoop() {
+        if (!this.isPlayingMusic || !this.ctx) return;
+        const stepSec = 60 / this.bpm / 4;
+        const lookahead = 0.12;
+        if (this.ctx.state === 'running') {
+          while (this.nextNoteTime < this.ctx.currentTime + lookahead) {
+            this.scheduleStep(this.stepIndex % 64, this.nextNoteTime);
+            this.nextNoteTime += stepSec;
+            this.stepIndex++;
           }
-          // Leve sino de Natal nos tempos fortes
-          if (step === 0 || step === 32) self.playJingleBell(now);
-          if (bassLine[step]) self.playBass(now, bassLine[step]);
-          if (melody[step]) self.playSanfona(now, melody[step]);
-          self.stepIndex++;
-        }, stepMs);
+        } else {
+          this.nextNoteTime = this.ctx.currentTime + 0.05;
+        }
+        this.schedulerTimer = setTimeout(() => this.scheduleLoop(), 25);
+      },
+      scheduleStep(step, now) {
+        const beatStep = step % 16;
+        if (beatStep === 0 || beatStep === 6 || beatStep === 8) this.playZabumba(now, beatStep === 0 ? 0.95 : 0.72);
+        if (beatStep === 3 || beatStep === 11 || beatStep === 14) this.playBacalhau(now, beatStep === 14 ? 0.4 : 0.55);
+        if (beatStep % 2 === 0 || beatStep === 3 || beatStep === 7 || beatStep === 11 || beatStep === 15) {
+          this.playTriangle(now, beatStep === 2 || beatStep === 6 || beatStep === 10 || beatStep === 14);
+        }
+        if (step === 0 || step === 32) this.playJingleBell(now);
+        if (BASS_LINE[step]) this.playBass(now, BASS_LINE[step]);
+        if (MELODY[step]) this.playSanfona(now, MELODY[step]);
       },
       setMusicVolume(val) {
         if (!this.musicGain || !this.ctx) return;
@@ -588,20 +667,30 @@ const appId = "corrida-jumentos-natal";);
     // =============================================
     const RACE_DISTANCE = 250;
     const PIXELS_PER_METER = 26;
+    const BULB_COLORS = ['#ff4d6d', '#fcbf49', '#80ed99', '#4cc9f0'];
 
-    const canvas = document.getElementById('gameCanvas');
+    const canvas = dom.canvas;
     const ctx = canvas.getContext('2d');
-    const wrapper = document.getElementById('canvas-wrapper');
 
     let gameState = 'menu'; // 'menu' | 'lobby' | 'countdown' | 'racing' | 'finished'
-    let viewW = 800, viewH = 400;
+    let viewW = 800, viewH = 400, minimapWidth = 300;
+    let skyGrad = null;
+    let turboGlowGrad = null;
     let cameraX = 0;
     let lastFrame = 0;
-    let startTimestamp = 0; // timestamp sincronizado do servidor
+    let startTimestamp = 0;
     let perfectStartWindow = false;
     let localFinished = false;
     let lastBeepStep = -1;
     let toastTimeout = null;
+    let menuErrorTimeout = null;
+    let semaphoreTimeout = null;
+
+    // Cache de estado de HUD (dirty checking)
+    let lastHudDist = -1;
+    let lastMyPos = -1;
+    let lastTeimosiaPct = -1;
+    let lastTeimosiaMode = '';
 
     let myPlayer = { x: 0, speed: 0, teimosia: 0, empacadoTimer: 0, stunTimer: 0, animPhase: 0, finishTime: null };
     let particles = [];
@@ -622,35 +711,46 @@ const appId = "corrida-jumentos-natal";);
       for (let i = 0; i < 35; i++) {
         snowFlakes.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, speed: 0.04 + Math.random() * 0.06, drift: Math.random() * 0.03 });
       }
+      turboGlowGrad = ctx.createRadialGradient(2, -16, 6, 2, -16, 48);
+      turboGlowGrad.addColorStop(0, 'rgba(252, 191, 73, 0.55)');
+      turboGlowGrad.addColorStop(0.55, 'rgba(252, 191, 73, 0.22)');
+      turboGlowGrad.addColorStop(1, 'rgba(252, 191, 73, 0)');
     }
 
     function resizeCanvas() {
-      const rect = wrapper.getBoundingClientRect();
+      const rect = dom.canvasWrapper.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       viewW = Math.max(300, rect.width);
       viewH = Math.max(220, rect.height);
       canvas.width = viewW * dpr;
       canvas.height = viewH * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const roadTop = viewH * 0.54;
+      skyGrad = ctx.createLinearGradient(0, 0, 0, roadTop);
+      skyGrad.addColorStop(0, '#3a0ca3');
+      skyGrad.addColorStop(0.35, '#9d0208');
+      skyGrad.addColorStop(0.75, '#e85d04');
+      skyGrad.addColorStop(1, '#fcbf49');
+
+      minimapWidth = Math.max(100, dom.minimapTrack.clientWidth - 10);
     }
 
     function showToast(text, bgColor = '#2d6a4f') {
       if (toastTimeout) clearTimeout(toastTimeout);
-      const box = document.getElementById('feedback-box');
-      const toast = document.getElementById('feedback-toast');
-      box.textContent = text;
-      box.style.backgroundColor = bgColor;
-      toast.classList.remove('hidden', 'animate-pop');
-      void toast.offsetWidth;
-      toast.classList.add('animate-pop');
-      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 900);
+      dom.feedbackBox.textContent = text;
+      dom.feedbackBox.style.backgroundColor = bgColor;
+      dom.feedbackToast.classList.remove('hidden', 'animate-pop');
+      void dom.feedbackToast.offsetWidth;
+      dom.feedbackToast.classList.add('animate-pop');
+      toastTimeout = setTimeout(() => dom.feedbackToast.classList.add('hidden'), 900);
     }
 
     function showMenuError(msg) {
-      const el = document.getElementById('menu-error');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3500);
+      if (menuErrorTimeout) clearTimeout(menuErrorTimeout);
+      dom.menuError.textContent = msg;
+      dom.menuError.classList.remove('hidden');
+      menuErrorTimeout = setTimeout(() => dom.menuError.classList.add('hidden'), 3500);
     }
 
     function spawnParticles(x, y, count = 4, type = 'dust') {
@@ -669,10 +769,6 @@ const appId = "corrida-jumentos-natal";);
     }
 
     function playerScreenX() { return viewW * 0.28; }
-
-    function getSortedPlayerIds() {
-      return Object.keys(remotePlayers).sort();
-    }
 
     function getLaneYByIndex(idx, total) {
       const roadTop = viewH * 0.54;
@@ -714,10 +810,10 @@ const appId = "corrida-jumentos-natal";);
         myPlayer.teimosia = 100;
         myPlayer.speed = 0;
         myPlayer.empacadoTimer = 1.8;
-        document.getElementById('empacou-banner').classList.remove('hidden');
-        const btn = document.getElementById('btn-tap');
-        btn.classList.add('disabled-btn'); btn.classList.remove('turbo-btn');
-        document.getElementById('btn-tap-text').textContent = 'ACALMANDO...';
+        dom.empacouBanner.classList.remove('hidden');
+        dom.btnTap.classList.add('disabled-btn');
+        dom.btnTap.classList.remove('turbo-btn');
+        dom.btnTapText.textContent = 'ACALMANDO...';
         SoundFX.playBray();
         spawnParticles(playerScreenX() + 18, viewH * 0.68, 14, 'smoke');
         return;
@@ -733,41 +829,38 @@ const appId = "corrida-jumentos-natal";);
     // =============================================
     // LOOP DE JOGO & RENDERIZAÇÃO
     // =============================================
-    function update(dt) {
+    function update(dt, nowSec) {
       // Neve sutil contínua
-      snowFlakes.forEach(s => {
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const s = snowFlakes[i];
         s.y += s.speed * dt;
-        s.x += Math.sin(performance.now() / 1000 + s.drift * 100) * 0.01 * dt;
+        s.x += Math.sin(nowSec + s.drift * 100) * 0.01 * dt;
         if (s.y > 1) { s.y = -0.02; s.x = Math.random(); }
-      });
+      }
 
       // Controle do Semáforo sincronizado pelo startTimestamp
       if (gameState === 'countdown' && startTimestamp > 0) {
-        const diff = startTimestamp - Date.now(); // ms restantes para o verde
-        const l1 = document.getElementById('light-1');
-        const l2 = document.getElementById('light-2');
-        const l3 = document.getElementById('light-3');
-        const lg = document.getElementById('light-go');
-        const txt = document.getElementById('semaphore-text');
-
+        const diff = startTimestamp - Date.now();
         if (diff > 2000) {
-          txt.textContent = 'PREPARE-SE!';
+          if (lastBeepStep !== 0) { lastBeepStep = 0; dom.semaphoreText.textContent = 'PREPARE-SE!'; }
         } else if (diff > 1300) {
-          if (lastBeepStep !== 1) { lastBeepStep = 1; l1.classList.add('red-on'); SoundFX.playBeep(false); }
+          if (lastBeepStep !== 1) { lastBeepStep = 1; dom.lights[0].classList.add('red-on'); SoundFX.playBeep(false); }
         } else if (diff > 650) {
-          if (lastBeepStep !== 2) { lastBeepStep = 2; l2.classList.add('red-on'); SoundFX.playBeep(false); }
+          if (lastBeepStep !== 2) { lastBeepStep = 2; dom.lights[1].classList.add('red-on'); SoundFX.playBeep(false); }
         } else if (diff > 0) {
-          if (lastBeepStep !== 3) { lastBeepStep = 3; l3.classList.add('red-on'); SoundFX.playBeep(false); }
+          if (lastBeepStep !== 3) { lastBeepStep = 3; dom.lights[2].classList.add('red-on'); SoundFX.playBeep(false); }
         } else {
-          // VAI!
-          [l1, l2, l3].forEach(el => el.classList.remove('red-on'));
-          lg.classList.add('green-on');
-          txt.textContent = 'VAI!!';
+          dom.lights[0].classList.remove('red-on');
+          dom.lights[1].classList.remove('red-on');
+          dom.lights[2].classList.remove('red-on');
+          dom.lights[3].classList.add('green-on');
+          dom.semaphoreText.textContent = 'VAI!!';
           SoundFX.playBeep(true);
           gameState = 'racing';
           perfectStartWindow = true;
-          document.getElementById('teimosia-status').textContent = 'Mantenha na faixa verde!';
-          setTimeout(() => document.getElementById('semaphore-overlay').classList.add('hidden'), 650);
+          dom.teimosiaStatus.textContent = 'Mantenha na faixa verde!';
+          if (semaphoreTimeout) clearTimeout(semaphoreTimeout);
+          semaphoreTimeout = setTimeout(() => dom.semaphoreOverlay.classList.add('hidden'), 650);
         }
       }
 
@@ -778,11 +871,11 @@ const appId = "corrida-jumentos-natal";);
           myPlayer.empacadoTimer -= dt;
           myPlayer.teimosia = Math.max(22, (myPlayer.empacadoTimer / 1.8) * 100);
           if (myPlayer.empacadoTimer <= 0) {
-            myPlayer.empacadoTimer = 0; myPlayer.teimosia = 22;
-            document.getElementById('empacou-banner').classList.add('hidden');
-            const btn = document.getElementById('btn-tap');
-            btn.classList.remove('disabled-btn');
-            document.getElementById('btn-tap-text').textContent = 'EMBALAR!';
+            myPlayer.empacadoTimer = 0;
+            myPlayer.teimosia = 22;
+            dom.empacouBanner.classList.add('hidden');
+            dom.btnTap.classList.remove('disabled-btn');
+            dom.btnTapText.textContent = 'EMBALAR!';
           }
         } else if (!localFinished) {
           myPlayer.teimosia = Math.max(0, myPlayer.teimosia - dt * 21.5);
@@ -797,28 +890,43 @@ const appId = "corrida-jumentos-natal";);
           myPlayer.animPhase += myPlayer.speed * dt * 0.78;
         }
 
-        // Atualiza barra de teimosia e HUD
+        // Dirty-check da barra de teimosia
         const t = Math.round(myPlayer.teimosia);
-        const fill = document.getElementById('teimosia-fill');
-        const status = document.getElementById('teimosia-status');
-        const turboBadge = document.getElementById('turbo-badge');
-        const btnTap = document.getElementById('btn-tap');
-        fill.style.width = `${t}%`;
-
-        if (myPlayer.empacadoTimer > 0) {
-          fill.style.background = '#c1121f'; status.textContent = 'EMPACADO! Espere...'; turboBadge.classList.add('hidden');
-        } else if (t >= 48 && t <= 78) {
-          fill.style.background = 'linear-gradient(90deg, #2d6a4f, #80ed99)'; status.textContent = '⚡ GALOPE TURBO!';
-          turboBadge.classList.remove('hidden'); btnTap.classList.add('turbo-btn');
-        } else if (t > 78) {
-          fill.style.background = 'linear-gradient(90deg, #f77f00, #c1121f)'; status.textContent = '⚠️ CUIDADO! Vai empacar!';
-          turboBadge.classList.add('hidden'); btnTap.classList.remove('turbo-btn');
-        } else {
-          fill.style.background = 'linear-gradient(90deg, #e9c46a, #f4a261)'; status.textContent = 'Mantenha na faixa verde!';
-          turboBadge.classList.add('hidden'); btnTap.classList.remove('turbo-btn');
+        if (t !== lastTeimosiaPct) {
+          lastTeimosiaPct = t;
+          dom.teimosiaFill.style.width = `${t}%`;
         }
 
-        document.getElementById('hud-dist').textContent = Math.floor(myPlayer.x);
+        const mode = myPlayer.empacadoTimer > 0 ? 'empacado' : (t >= 48 && t <= 78 ? 'turbo' : (t > 78 ? 'warn' : 'normal'));
+        if (mode !== lastTeimosiaMode) {
+          lastTeimosiaMode = mode;
+          if (mode === 'empacado') {
+            dom.teimosiaFill.style.background = '#c1121f';
+            dom.teimosiaStatus.textContent = 'EMPACADO! Espere...';
+            dom.turboBadge.classList.add('hidden');
+          } else if (mode === 'turbo') {
+            dom.teimosiaFill.style.background = 'linear-gradient(90deg, #2d6a4f, #80ed99)';
+            dom.teimosiaStatus.textContent = '⚡ GALOPE TURBO!';
+            dom.turboBadge.classList.remove('hidden');
+            dom.btnTap.classList.add('turbo-btn');
+          } else if (mode === 'warn') {
+            dom.teimosiaFill.style.background = 'linear-gradient(90deg, #f77f00, #c1121f)';
+            dom.teimosiaStatus.textContent = '⚠️ CUIDADO! Vai empacar!';
+            dom.turboBadge.classList.add('hidden');
+            dom.btnTap.classList.remove('turbo-btn');
+          } else {
+            dom.teimosiaFill.style.background = 'linear-gradient(90deg, #e9c46a, #f4a261)';
+            dom.teimosiaStatus.textContent = 'Mantenha na faixa verde!';
+            dom.turboBadge.classList.add('hidden');
+            dom.btnTap.classList.remove('turbo-btn');
+          }
+        }
+
+        const distInt = Math.floor(myPlayer.x);
+        if (distInt !== lastHudDist) {
+          lastHudDist = distInt;
+          dom.hudDist.textContent = distInt;
+        }
 
         // Verifica chegada
         if (!localFinished && myPlayer.x >= RACE_DISTANCE) {
@@ -829,55 +937,74 @@ const appId = "corrida-jumentos-natal";);
         }
       }
 
-      // Interpolação suave dos oponentes
-      Object.keys(remotePlayers).forEach(uid => {
-        if (uid === currentUser?.uid) return;
-        const p = remotePlayers[uid];
-        if (p._displayX === undefined) p._displayX = p.x || 0;
-        p._displayX += ((p.x || 0) - p._displayX) * Math.min(1, dt * 8);
-        if (gameState === 'racing' && (p.x || 0) > (p._prevX || 0)) {
-          p._anim = (p._anim || 0) + dt * 14;
+      // Interpolação suave dos oponentes & atualização de HUD apenas na corrida/contagem
+      if (gameState === 'racing' || gameState === 'countdown') {
+        const myUid = currentUser?.uid;
+        let myPos = 1;
+        const lerpFactor = Math.min(1, dt * 8);
+
+        for (let i = 0; i < sortedPlayerIds.length; i++) {
+          const uid = sortedPlayerIds[i];
+          if (uid === myUid) continue;
+          const p = remotePlayers[uid];
+          if (!p) continue;
+          const targetX = p.x || 0;
+          if (p._displayX === undefined) p._displayX = targetX;
+          const prevDisplay = p._displayX;
+          p._displayX += (targetX - p._displayX) * lerpFactor;
+          if (gameState === 'racing' && (targetX > prevDisplay + 0.02 || targetX > (p._prevX || 0))) {
+            p._anim = (p._anim || 0) + dt * 14;
+          }
+          p._prevX = targetX;
+          if (targetX > myPlayer.x) myPos++;
         }
-        p._prevX = p.x || 0;
-      });
+
+        if (myPos !== lastMyPos) {
+          lastMyPos = myPos;
+          dom.hudPos.textContent = `${myPos}º`;
+        }
+        updateMinimap();
+      }
 
       cameraX = myPlayer.x;
 
-      // Posição no HUD e Minimapa
-      const ids = getSortedPlayerIds();
-      let myPos = 1;
-      ids.forEach(uid => {
-        if (uid === currentUser?.uid) return;
-        const dist = remotePlayers[uid].x || 0;
-        if (dist > myPlayer.x) myPos++;
-      });
-      document.getElementById('hud-pos').textContent = `${myPos}º`;
-      updateMinimap(ids);
-
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
         if (p.life <= 0) particles.splice(i, 1);
       }
     }
 
-    function updateMinimap(ids) {
-      const track = document.getElementById('minimap-track');
-      if (!track) return;
-      ids.forEach(uid => {
-        let dot = document.getElementById(`dot-${uid}`);
+    function updateMinimap() {
+      const myUid = currentUser?.uid;
+      for (let i = 0; i < sortedPlayerIds.length; i++) {
+        const uid = sortedPlayerIds[i];
         const p = remotePlayers[uid];
+        if (!p) continue;
+        let dot = minimapDots.get(uid);
         if (!dot) {
           dot = document.createElement('div');
-          dot.id = `dot-${uid}`;
-          dot.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-100';
-          const isMe = uid === currentUser?.uid;
-          dot.innerHTML = `<span class="inline-block ${isMe ? 'w-4 h-4 z-10 border-[#fdf0d5]' : 'w-3 h-3 border-[#2c1810]'} rounded-full border-2 shadow-[0_0_0_1.5px_#2c1810]" style="background:${p.riderColor || '#c1121f'}"></span>`;
-          track.appendChild(dot);
+          dot.className = 'absolute top-1/2 left-0 will-change-transform';
+          const isMe = uid === myUid;
+          const inner = document.createElement('span');
+          inner.className = `inline-block ${isMe ? 'w-4 h-4 z-10 border-[#fdf0d5]' : 'w-3 h-3 border-[#2c1810]'} rounded-full border-2 shadow-[0_0_0_1.5px_#2c1810]`;
+          inner.style.background = p.riderColor || '#c1121f';
+          dot.appendChild(inner);
+          dom.minimapTrack.appendChild(dot);
+          minimapDots.set(uid, dot);
         }
-        const pct = Math.min(100, (((uid === currentUser?.uid ? myPlayer.x : (p._displayX ?? p.x ?? 0)) / RACE_DISTANCE) * 100));
-        dot.style.left = `${pct}%`;
-      });
+        const curX = uid === myUid ? myPlayer.x : (p._displayX ?? p.x ?? 0);
+        const ratio = Math.min(1, Math.max(0, curX / RACE_DISTANCE));
+        const px = ratio * minimapWidth;
+        dot.style.transform = `translate3d(${px}px, -50%, 0)`;
+      }
+    }
+
+    function clearMinimapDots() {
+      minimapDots.forEach(dot => dot.remove());
+      minimapDots.clear();
     }
 
     function drawDonkey(x, y, name, bodyColor, riderColor, animPhase, stunned, isTurbo, isMe) {
@@ -887,12 +1014,12 @@ const appId = "corrida-jumentos-natal";);
       ctx.save();
       ctx.translate(x, y - bob);
 
-      if (isTurbo) {
-        ctx.save();
-        ctx.shadowColor = '#fcbf49'; ctx.shadowBlur = 22;
-        ctx.fillStyle = 'rgba(252, 191, 73, 0.28)';
-        ctx.beginPath(); ctx.ellipse(2, -16, 40, 26, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+      // Brilho de turbo via radialGradient (muito mais leve que shadowBlur)
+      if (isTurbo && turboGlowGrad) {
+        ctx.fillStyle = turboGlowGrad;
+        ctx.beginPath();
+        ctx.ellipse(2, -16, 48, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Sombra
@@ -901,10 +1028,12 @@ const appId = "corrida-jumentos-natal";);
 
       // Pernas
       ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-16 - leg, 11); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(-6 + leg, 11); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(11, -4); ctx.lineTo(13 + leg, 11); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(18 - leg, 11); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-14, -4); ctx.lineTo(-16 - leg, 11);
+      ctx.moveTo(-8, -4); ctx.lineTo(-6 + leg, 11);
+      ctx.moveTo(11, -4); ctx.lineTo(13 + leg, 11);
+      ctx.moveTo(16, -4); ctx.lineTo(18 - leg, 11);
+      ctx.stroke();
 
       // Rabo
       ctx.lineWidth = 3;
@@ -926,7 +1055,7 @@ const appId = "corrida-jumentos-natal";);
       ctx.fillStyle = '#e0ac69';
       ctx.beginPath(); ctx.arc(-1, -40, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // Gorrinho de Papai Noel!
+      // Gorrinho de Papai Noel
       ctx.fillStyle = '#c1121f';
       ctx.beginPath(); ctx.moveTo(-8, -43); ctx.lineTo(6, -43); ctx.lineTo(-9, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffffff';
@@ -942,27 +1071,25 @@ const appId = "corrida-jumentos-natal";);
       ctx.restore();
     }
 
-    function render() {
+    function render(sec) {
       ctx.clearRect(0, 0, viewW, viewH);
       const roadTop = viewH * 0.54;
       const roadH = viewH - roadTop;
 
-      // 1. Céu de pôr do sol natalino
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, roadTop);
-      skyGrad.addColorStop(0, '#3a0ca3');
-      skyGrad.addColorStop(0.35, '#9d0208');
-      skyGrad.addColorStop(0.75, '#e85d04');
-      skyGrad.addColorStop(1, '#fcbf49');
-      ctx.fillStyle = skyGrad;
+      // 1. Céu de pôr do sol natalino (gradiente pré-criado)
+      ctx.fillStyle = skyGrad || '#9d0208';
       ctx.fillRect(0, 0, viewW, roadTop);
 
-      // 2. Estrelas piscantes
-      const sec = performance.now() / 1000;
-      stars.forEach(st => {
-        const alpha = 0.4 + 0.6 * Math.sin(sec * 2.5 + st.phase);
-        ctx.fillStyle = `rgba(255, 245, 200, ${alpha})`;
-        ctx.beginPath(); ctx.arc(st.x * viewW, st.y * viewH, st.r, 0, Math.PI * 2); ctx.fill();
-      });
+      // 2. Estrelas piscantes (reutiliza fillStyle)
+      ctx.fillStyle = '#fff5c8';
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        ctx.globalAlpha = 0.4 + 0.6 * Math.sin(sec * 2.5 + st.phase);
+        ctx.beginPath();
+        ctx.arc(st.x * viewW, st.y * viewH, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
       // 3. Lua / Sol
       const sunX = viewW * 0.78, sunY = viewH * 0.22, sunR = Math.min(viewW, viewH) * 0.11;
@@ -980,21 +1107,25 @@ const appId = "corrida-jumentos-natal";);
       }
       ctx.lineTo(viewW, roadTop); ctx.closePath(); ctx.fill();
 
-      // 5. Mandacarus com Pisca-Pisca de Natal!
+      // 5. Mandacarus com Pisca-Pisca de Natal
       const cShift = cameraX * 10;
-      const bulbColors = ['#ff4d6d', '#fcbf49', '#80ed99', '#4cc9f0'];
-      cacti.forEach((c, idx) => {
-        const sx = ((c.x - cShift) % (viewW + 420) + (viewW + 420)) % (viewW + 420) - 120;
-        ctx.fillStyle = '#2d6a4f'; ctx.strokeStyle = '#1b4332'; ctx.lineWidth = 2;
+      const wrapW = viewW + 420;
+      const blinkIdx = Math.floor(sec * 3);
+      ctx.lineWidth = 2;
+      for (let idx = 0; idx < cacti.length; idx++) {
+        const c = cacti[idx];
+        const sx = ((c.x - cShift) % wrapW + wrapW) % wrapW - 120;
+        if (sx < -40 || sx > viewW + 40) continue;
+        ctx.fillStyle = '#2d6a4f';
+        ctx.strokeStyle = '#1b4332';
         ctx.beginPath(); ctx.roundRect(sx - 5, roadTop - c.h, 10, c.h, 5); ctx.fill(); ctx.stroke();
         if (c.armL) { ctx.beginPath(); ctx.roundRect(sx - 15, roadTop - c.h * 0.65, 11, 7, 3); ctx.roundRect(sx - 15, roadTop - c.h * 0.85, 7, c.h * 0.25, 3); ctx.fill(); }
         if (c.armR) { ctx.beginPath(); ctx.roundRect(sx + 4, roadTop - c.h * 0.55, 11, 7, 3); ctx.roundRect(sx + 8, roadTop - c.h * 0.78, 7, c.h * 0.26, 3); ctx.fill(); }
-        // Luzinhas natalinas
-        const b1 = bulbColors[(Math.floor(sec * 3) + idx) % bulbColors.length];
-        const b2 = bulbColors[(Math.floor(sec * 3) + idx + 2) % bulbColors.length];
-        ctx.fillStyle = b1; ctx.beginPath(); ctx.arc(sx, roadTop - c.h + 2, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = b2; ctx.beginPath(); ctx.arc(sx - 3, roadTop - c.h * 0.5, 2.5, 0, Math.PI * 2); ctx.fill();
-      });
+        ctx.fillStyle = BULB_COLORS[(blinkIdx + idx) % BULB_COLORS.length];
+        ctx.beginPath(); ctx.arc(sx, roadTop - c.h + 2, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = BULB_COLORS[(blinkIdx + idx + 2) % BULB_COLORS.length];
+        ctx.beginPath(); ctx.arc(sx - 3, roadTop - c.h * 0.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
 
       // 6. Cerca de madeira
       const fenceSpacing = 70, fShift = (cameraX * PIXELS_PER_METER) % fenceSpacing;
@@ -1011,11 +1142,12 @@ const appId = "corrida-jumentos-natal";);
       ctx.beginPath(); ctx.moveTo(0, roadTop); ctx.lineTo(viewW, roadTop); ctx.stroke();
 
       // 8. Largada e Chegada
-      const startX = playerScreenX() + (0 - cameraX) * PIXELS_PER_METER;
+      const baseScreenX = playerScreenX();
+      const startX = baseScreenX + (0 - cameraX) * PIXELS_PER_METER;
       if (startX > -30 && startX < viewW + 30) {
         ctx.fillStyle = '#fdf0d5'; ctx.fillRect(startX - 3, roadTop, 6, roadH);
       }
-      const finishX = playerScreenX() + (RACE_DISTANCE - cameraX) * PIXELS_PER_METER;
+      const finishX = baseScreenX + (RACE_DISTANCE - cameraX) * PIXELS_PER_METER;
       if (finishX > -60 && finishX < viewW + 60) {
         const sq = 16;
         for (let r = 0; r < roadH / sq; r++) {
@@ -1029,12 +1161,14 @@ const appId = "corrida-jumentos-natal";);
       }
 
       // 9. Todos os jumentos da sala
-      const ids = getSortedPlayerIds();
-      ids.forEach((uid, idx) => {
+      const myUid = currentUser?.uid;
+      for (let idx = 0; idx < sortedPlayerIds.length; idx++) {
+        const uid = sortedPlayerIds[idx];
         const p = remotePlayers[uid];
-        const isMe = uid === currentUser?.uid;
-        const laneY = getLaneYByIndex(idx, ids.length);
-        const sx = isMe ? playerScreenX() : playerScreenX() + ((p._displayX ?? p.x ?? 0) - cameraX) * PIXELS_PER_METER;
+        if (!p) continue;
+        const isMe = uid === myUid;
+        const laneY = getLaneYByIndex(idx, sortedPlayerIds.length);
+        const sx = isMe ? baseScreenX : baseScreenX + ((p._displayX ?? p.x ?? 0) - cameraX) * PIXELS_PER_METER;
         const isTurbo = isMe && myPlayer.empacadoTimer <= 0 && myPlayer.teimosia >= 48 && myPlayer.teimosia <= 78 && myPlayer.speed > 12;
         if (sx > -80 && sx < viewW + 80) {
           drawDonkey(
@@ -1044,28 +1178,39 @@ const appId = "corrida-jumentos-natal";);
             isTurbo, isMe
           );
         }
-      });
+      }
 
-      // 10. Partículas
-      particles.forEach(p => {
-        ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
+      // 10. Partículas (sem save/restore por item)
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
 
-      // 11. Neve sutil
+      // 11. Neve sutil em uma única chamada fill()
       ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-      snowFlakes.forEach(s => {
-        ctx.beginPath(); ctx.arc(s.x * viewW, s.y * viewH, s.r, 0, Math.PI * 2); ctx.fill();
-      });
+      ctx.beginPath();
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const s = snowFlakes[i];
+        const x = s.x * viewW;
+        const y = s.y * viewH;
+        ctx.moveTo(x + s.r, y);
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
     }
 
     function loop(ts) {
       if (!lastFrame) lastFrame = ts;
       const dt = Math.min(0.05, (ts - lastFrame) / 1000);
       lastFrame = ts;
-      update(dt);
-      render();
+      const sec = ts * 0.001;
+      update(dt, sec);
+      render(sec);
       requestAnimationFrame(loop);
     }
 
@@ -1093,9 +1238,12 @@ const appId = "corrida-jumentos-natal";);
 
     async function pushMyProgress(finishedNow = false) {
       if (!currentUser || !currentRoomCode) return;
+      const roundedX = Math.round(myPlayer.x * 10) / 10;
+      if (!finishedNow && roundedX === lastPushedX) return;
+      lastPushedX = roundedX;
       try {
         await updateDoc(playerDocRef(currentRoomCode, currentUser.uid), {
-          x: Math.round(myPlayer.x * 10) / 10,
+          x: roundedX,
           finished: finishedNow || localFinished,
           finishTime: myPlayer.finishTime
         });
@@ -1105,16 +1253,19 @@ const appId = "corrida-jumentos-natal";);
     function enterRoom(code, hostFlag) {
       currentRoomCode = code;
       isHost = hostFlag;
-      document.getElementById('hud-room-code').textContent = code;
-      document.getElementById('lobby-room-code').textContent = code;
-      document.getElementById('screen-menu').classList.add('hidden');
-      document.getElementById('screen-lobby').classList.remove('hidden');
-      document.getElementById('screen-end').classList.add('hidden');
-      document.getElementById('minimap-track').querySelectorAll('[id^="dot-"]').forEach(el => el.remove());
+      remotePlayers = {};
+      sortedPlayerIds = [];
+      clearMinimapDots();
+
+      dom.hudRoomCode.textContent = code;
+      dom.lobbyRoomCode.textContent = code;
+      dom.screenMenu.classList.add('hidden');
+      dom.screenLobby.classList.remove('hidden');
+      dom.screenEnd.classList.add('hidden');
 
       gameState = 'lobby';
-      document.getElementById('btn-host-start').classList.toggle('hidden', !isHost);
-      document.getElementById('guest-wait-msg').classList.toggle('hidden', isHost);
+      dom.btnHostStart.classList.toggle('hidden', !isHost);
+      dom.guestWaitMsg.classList.toggle('hidden', isHost);
 
       if (roomUnsub) roomUnsub();
       if (playersUnsub) playersUnsub();
@@ -1129,35 +1280,74 @@ const appId = "corrida-jumentos-natal";);
         }
       }, (err) => console.error('Room listener error:', err));
 
+      // Preserva campos locais de interpolação (_displayX, _anim, _prevX)
       playersUnsub = onSnapshot(playersColRef(code), (snap) => {
-        remotePlayers = {};
-        snap.forEach(d => {
-          remotePlayers[d.id] = { id: d.id, ...d.data() };
+        let listChanged = false;
+        snap.docChanges().forEach(change => {
+          const id = change.doc.id;
+          if (change.type === 'removed') {
+            delete remotePlayers[id];
+            const dot = minimapDots.get(id);
+            if (dot) { dot.remove(); minimapDots.delete(id); }
+            listChanged = true;
+          } else {
+            const existing = remotePlayers[id];
+            const data = change.doc.data();
+            if (existing) {
+              remotePlayers[id] = {
+                ...data,
+                id,
+                _displayX: existing._displayX,
+                _anim: existing._anim,
+                _prevX: existing._prevX
+              };
+            } else {
+              remotePlayers[id] = {
+                ...data,
+                id,
+                _displayX: data.x || 0,
+                _anim: 0,
+                _prevX: data.x || 0
+              };
+              listChanged = true;
+            }
+          }
         });
-        renderLobbyPlayers();
-        if (gameState === 'finished') renderPodium();
+        if (listChanged) sortedPlayerIds = Object.keys(remotePlayers).sort();
+        if (gameState === 'lobby') renderLobbyPlayers();
+        else if (gameState === 'finished') renderPodium();
       }, (err) => console.error('Players listener error:', err));
     }
 
     function renderLobbyPlayers() {
-      const list = document.getElementById('lobby-players-list');
-      const ids = getSortedPlayerIds();
-      document.getElementById('lobby-count').textContent = `${ids.length} jogador${ids.length === 1 ? '' : 'es'}`;
-      list.innerHTML = '';
-      ids.forEach(uid => {
+      const list = dom.lobbyPlayersList;
+      dom.lobbyCount.textContent = `${sortedPlayerIds.length} jogador${sortedPlayerIds.length === 1 ? '' : 'es'}`;
+      const frag = document.createDocumentFragment();
+      for (const uid of sortedPlayerIds) {
         const p = remotePlayers[uid];
+        if (!p) continue;
+        const isRoomHost = roomData && roomData.hostId === uid;
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between bg-white border-2 border-[#2c1810] rounded-xl px-3 py-1.5';
-        const isRoomHost = roomData && roomData.hostId === uid;
-        row.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="w-3.5 h-3.5 rounded-full border-2 border-[#2c1810]" style="background:${p.riderColor}"></span>
-            <span class="font-bold text-sm text-[#2c1810]">${p.name}</span>
-          </div>
-          <span class="text-[10px] font-bold uppercase ${isRoomHost ? 'text-[#c1121f]' : 'text-[#2d6a4f]'}">${isRoomHost ? '👑 Anfitrião' : '🎅 Pronto'}</span>
-        `;
-        list.appendChild(row);
-      });
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2';
+        const dot = document.createElement('span');
+        dot.className = 'w-3.5 h-3.5 rounded-full border-2 border-[#2c1810]';
+        dot.style.background = p.riderColor || '#c1121f';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-bold text-sm text-[#2c1810]';
+        nameEl.textContent = p.name || 'Jogador';
+        left.append(dot, nameEl);
+
+        const roleEl = document.createElement('span');
+        roleEl.className = `text-[10px] font-bold uppercase ${isRoomHost ? 'text-[#c1121f]' : 'text-[#2d6a4f]'}`;
+        roleEl.textContent = isRoomHost ? '👑 Anfitrião' : '🎅 Pronto';
+
+        row.append(left, roleEl);
+        frag.appendChild(row);
+      }
+      list.replaceChildren(frag);
     }
 
     function startSyncedCountdown(ts) {
@@ -1166,99 +1356,147 @@ const appId = "corrida-jumentos-natal";);
       startTimestamp = ts;
       lastBeepStep = -1;
       localFinished = false;
+      lastPushedX = -1;
+      lastHudDist = -1;
+      lastMyPos = -1;
+      lastTeimosiaPct = -1;
+      lastTeimosiaMode = '';
       myPlayer = { x: 0, speed: 0, teimosia: 0, empacadoTimer: 0, stunTimer: 0, animPhase: 0, finishTime: null };
 
-      document.getElementById('screen-lobby').classList.add('hidden');
-      document.getElementById('screen-end').classList.add('hidden');
-      document.getElementById('hud').classList.remove('hidden');
-      document.getElementById('controls-panel').classList.remove('hidden');
-      document.getElementById('empacou-banner').classList.add('hidden');
-      document.getElementById('btn-tap').classList.remove('disabled-btn', 'turbo-btn');
-      document.getElementById('btn-tap-text').textContent = 'EMBALAR!';
-      document.getElementById('teimosia-fill').style.width = '0%';
-      document.getElementById('teimosia-status').textContent = 'Espere o sinal verde!';
+      // Reinicia estado visual dos oponentes para a nova largada
+      for (const uid of sortedPlayerIds) {
+        const p = remotePlayers[uid];
+        if (p) { p._displayX = 0; p._prevX = 0; p._anim = 0; }
+      }
 
-      ['light-1', 'light-2', 'light-3', 'light-go'].forEach(id => {
-        document.getElementById(id).className = 'light-bulb';
-      });
-      document.getElementById('semaphore-text').textContent = 'PREPARE-SE!';
-      document.getElementById('semaphore-overlay').classList.remove('hidden');
+      dom.screenLobby.classList.add('hidden');
+      dom.screenEnd.classList.add('hidden');
+      dom.hud.classList.remove('hidden');
+      dom.controlsPanel.classList.remove('hidden');
+      dom.empacouBanner.classList.add('hidden');
+      dom.btnTap.classList.remove('disabled-btn', 'turbo-btn');
+      dom.btnTapText.textContent = 'EMBALAR!';
+      dom.teimosiaFill.style.width = '0%';
+      dom.teimosiaStatus.textContent = 'Espere o sinal verde!';
+      dom.hudDist.textContent = '0';
+      dom.hudPos.textContent = '1º';
+
+      dom.lights.forEach(el => { el.className = 'light-bulb'; });
+      dom.semaphoreText.textContent = 'PREPARE-SE!';
+      dom.semaphoreOverlay.classList.remove('hidden');
       resizeCanvas();
 
       gameState = 'countdown';
 
       if (syncInterval) clearInterval(syncInterval);
+      // 300ms reduz drasticamente leituras/escritas no Firestore; a interpolação suaviza o movimento
       syncInterval = setInterval(() => {
         if (gameState === 'racing' && !localFinished) pushMyProgress(false);
-      }, 150);
+      }, 300);
     }
 
     function openPodiumView() {
       gameState = 'finished';
       if (!SoundFX.musicMuted) SoundFX.setMusicVolume(0.12);
       SoundFX.playFanfare(true);
-      document.getElementById('screen-end').classList.remove('hidden');
-      document.getElementById('btn-host-restart').classList.toggle('hidden', !isHost);
-      document.getElementById('guest-restart-msg').classList.toggle('hidden', isHost);
+      dom.screenEnd.classList.remove('hidden');
+      dom.btnHostRestart.classList.toggle('hidden', !isHost);
+      dom.guestRestartMsg.classList.toggle('hidden', isHost);
       renderPodium();
     }
 
     function renderPodium() {
-      const list = document.getElementById('podium-list');
+      const list = dom.podiumList;
       const arr = Object.values(remotePlayers).sort((a, b) => {
         if (a.finished && b.finished) return (a.finishTime || 999) - (b.finishTime || 999);
         if (a.finished) return -1;
         if (b.finished) return 1;
         return (b.x || 0) - (a.x || 0);
       });
-      list.innerHTML = '';
+      const frag = document.createDocumentFragment();
       arr.forEach((p, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`;
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between bg-white border-2 border-[#2c1810] rounded-xl px-3 py-2';
-        row.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-base">${medal}</span>
-            <span class="w-3 h-3 rounded-full border border-[#2c1810]" style="background:${p.riderColor}"></span>
-            <span class="font-bold text-sm text-[#2c1810]">${p.name}</span>
-          </div>
-          <span class="font-cordel text-sm text-[#c1121f]">${p.finished ? `${p.finishTime}s` : `${Math.floor(p.x || 0)}m`}</span>
-        `;
-        list.appendChild(row);
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2';
+        const medalEl = document.createElement('span');
+        medalEl.className = 'font-bold text-base';
+        medalEl.textContent = medal;
+        const dot = document.createElement('span');
+        dot.className = 'w-3 h-3 rounded-full border border-[#2c1810]';
+        dot.style.background = p.riderColor || '#c1121f';
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-bold text-sm text-[#2c1810]';
+        nameEl.textContent = p.name || 'Jogador';
+        left.append(medalEl, dot, nameEl);
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'font-cordel text-sm text-[#c1121f]';
+        scoreEl.textContent = p.finished ? `${p.finishTime}s` : `${Math.floor(p.x || 0)}m`;
+
+        row.append(left, scoreEl);
+        frag.appendChild(row);
       });
+      list.replaceChildren(frag);
+    }
+
+    async function startOrRestartRace() {
+      if (!currentUser || !isHost || !currentRoomCode) return;
+      try {
+        const batch = writeBatch(db);
+        for (const uid of sortedPlayerIds) {
+          batch.update(playerDocRef(currentRoomCode, uid), { x: 0, finished: false, finishTime: null });
+        }
+        batch.update(roomDocRef(currentRoomCode), {
+          status: 'racing',
+          startTimestamp: Date.now() + 2650
+        });
+        await batch.commit();
+      } catch (e) {
+        console.error('Erro ao iniciar corrida:', e);
+      }
     }
 
     async function leaveRoom() {
-      if (roomUnsub) roomUnsub();
-      if (playersUnsub) playersUnsub();
-      if (syncInterval) clearInterval(syncInterval);
+      if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+      if (playersUnsub) { playersUnsub(); playersUnsub = null; }
+      if (syncInterval) { clearInterval(syncInterval); syncInterval = null; }
+      if (toastTimeout) { clearTimeout(toastTimeout); toastTimeout = null; }
+      if (semaphoreTimeout) { clearTimeout(semaphoreTimeout); semaphoreTimeout = null; }
+      SoundFX.stopForro();
+      clearMinimapDots();
       if (currentRoomCode && currentUser) {
         try { await deleteDoc(playerDocRef(currentRoomCode, currentUser.uid)); } catch (e) {}
       }
       currentRoomCode = null;
+      remotePlayers = {};
+      sortedPlayerIds = [];
       gameState = 'menu';
-      document.getElementById('screen-lobby').classList.add('hidden');
-      document.getElementById('screen-end').classList.add('hidden');
-      document.getElementById('hud').classList.add('hidden');
-      document.getElementById('controls-panel').classList.add('hidden');
-      document.getElementById('screen-menu').classList.remove('hidden');
+      dom.screenLobby.classList.add('hidden');
+      dom.screenEnd.classList.add('hidden');
+      dom.hud.classList.add('hidden');
+      dom.controlsPanel.classList.add('hidden');
+      dom.screenMenu.classList.remove('hidden');
     }
 
     // =============================================
     // EVENTOS DOS BOTÕES
     // =============================================
-    document.getElementById('btn-create-room').addEventListener('click', async () => {
+    dom.btnCreateRoom.addEventListener('click', async () => {
       if (!currentUser) return;
-      const name = document.getElementById('input-name').value.trim() || 'Sertanejo';
+      const name = dom.inputName.value.trim() || 'Sertanejo';
       const code = generateRoomCode();
       try {
-        await setDoc(roomDocRef(code), {
+        const batch = writeBatch(db);
+        batch.set(roomDocRef(code), {
           hostId: currentUser.uid,
           status: 'lobby',
           startTimestamp: 0,
           createdAt: Date.now()
         });
-        await setDoc(playerDocRef(code, currentUser.uid), {
+        batch.set(playerDocRef(code, currentUser.uid), {
           name,
           bodyColor: selectedSkin.body,
           riderColor: selectedSkin.rider,
@@ -1266,17 +1504,18 @@ const appId = "corrida-jumentos-natal";);
           finished: false,
           finishTime: null
         });
+        await batch.commit();
         enterRoom(code, true);
       } catch (e) {
         showMenuError('Erro ao criar sala. Tente novamente.');
       }
     });
 
-    document.getElementById('btn-join-room').addEventListener('click', async () => {
+    dom.btnJoinRoom.addEventListener('click', async () => {
       if (!currentUser) return;
-      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+      const code = dom.inputRoomCode.value.trim().toUpperCase();
       if (code.length < 3) return showMenuError('Digite um código válido!');
-      const name = document.getElementById('input-name').value.trim() || 'Vaqueiro';
+      const name = dom.inputName.value.trim() || 'Vaqueiro';
       try {
         const snap = await getDoc(roomDocRef(code));
         if (!snap.exists()) return showMenuError('Sala não encontrada!');
@@ -1294,52 +1533,34 @@ const appId = "corrida-jumentos-natal";);
       }
     });
 
-    document.getElementById('btn-host-start').addEventListener('click', async () => {
-      if (!currentUser || !isHost || !currentRoomCode) return;
-      const ids = getSortedPlayerIds();
-      for (const uid of ids) {
-        await updateDoc(playerDocRef(currentRoomCode, uid), { x: 0, finished: false, finishTime: null });
+    dom.btnHostStart.addEventListener('click', startOrRestartRace);
+    dom.btnHostRestart.addEventListener('click', startOrRestartRace);
+
+    dom.btnCopyCode.addEventListener('click', async () => {
+      if (!currentRoomCode) return;
+      try {
+        await navigator.clipboard.writeText(currentRoomCode);
+      } catch {
+        const inp = document.createElement('input');
+        inp.value = currentRoomCode;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand('copy');
+        document.body.removeChild(inp);
       }
-      await updateDoc(roomDocRef(currentRoomCode), {
-        status: 'racing',
-        startTimestamp: Date.now() + 2650
-      });
+      dom.copyFeedback.classList.remove('hidden');
+      setTimeout(() => dom.copyFeedback.classList.add('hidden'), 1800);
     });
 
-    document.getElementById('btn-host-restart').addEventListener('click', async () => {
-      if (!currentUser || !isHost || !currentRoomCode) return;
-      const ids = getSortedPlayerIds();
-      for (const uid of ids) {
-        await updateDoc(playerDocRef(currentRoomCode, uid), { x: 0, finished: false, finishTime: null });
-      }
-      await updateDoc(roomDocRef(currentRoomCode), {
-        status: 'racing',
-        startTimestamp: Date.now() + 2650
-      });
-    });
+    dom.btnLeaveRoom.addEventListener('click', leaveRoom);
+    dom.btnBackMenu.addEventListener('click', leaveRoom);
 
-    document.getElementById('btn-copy-code').addEventListener('click', () => {
-      const inp = document.createElement('input');
-      inp.value = currentRoomCode;
-      document.body.appendChild(inp);
-      inp.select();
-      document.execCommand('copy');
-      document.body.removeChild(inp);
-      const fb = document.getElementById('copy-feedback');
-      fb.classList.remove('hidden');
-      setTimeout(() => fb.classList.add('hidden'), 1800);
-    });
-
-    document.getElementById('btn-leave-room').addEventListener('click', leaveRoom);
-    document.getElementById('btn-back-menu').addEventListener('click', leaveRoom);
-
-    const btnTap = document.getElementById('btn-tap');
-    btnTap.addEventListener('pointerdown', e => {
+    dom.btnTap.addEventListener('pointerdown', e => {
       e.preventDefault();
-      btnTap.classList.add('pressed');
+      dom.btnTap.classList.add('pressed');
       triggerTap();
     });
-    window.addEventListener('pointerup', () => btnTap.classList.remove('pressed'));
+    window.addEventListener('pointerup', () => dom.btnTap.classList.remove('pressed'));
 
     canvas.addEventListener('pointerdown', e => {
       if (gameState === 'racing' || gameState === 'countdown') {
@@ -1348,25 +1569,25 @@ const appId = "corrida-jumentos-natal";);
       }
     });
 
-    document.getElementById('btn-music').addEventListener('click', () => {
+    dom.btnMusic.addEventListener('click', () => {
       const active = SoundFX.toggleMusic();
-      document.getElementById('music-icon').textContent = active ? '🎵' : '🔇';
+      dom.musicIcon.textContent = active ? '🎵' : '🔇';
     });
 
-    document.getElementById('btn-mute').addEventListener('click', () => {
+    dom.btnMute.addEventListener('click', () => {
       SoundFX.muted = !SoundFX.muted;
-      document.getElementById('mute-icon').textContent = SoundFX.muted ? '🔇' : '🔊';
+      dom.muteIcon.textContent = SoundFX.muted ? '🔇' : '🔊';
     });
 
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && !e.repeat && (gameState === 'racing' || gameState === 'countdown')) {
         e.preventDefault();
-        btnTap.classList.add('pressed');
+        dom.btnTap.classList.add('pressed');
         triggerTap();
       }
     });
     window.addEventListener('keyup', e => {
-      if (e.code === 'Space') btnTap.classList.remove('pressed');
+      if (e.code === 'Space') dom.btnTap.classList.remove('pressed');
     });
 
     // Autenticação Anônima / Custom Token
@@ -1378,11 +1599,11 @@ const appId = "corrida-jumentos-natal";);
           await signInAnonymously(auth);
         }
         currentUser = auth.currentUser;
-        document.getElementById('auth-status').textContent = '✅ Pronto para correr online!';
-        document.getElementById('btn-create-room').disabled = false;
-        document.getElementById('btn-join-room').disabled = false;
+        dom.authStatus.textContent = '✅ Pronto para correr online!';
+        dom.btnCreateRoom.disabled = false;
+        dom.btnJoinRoom.disabled = false;
       } catch (e) {
-        document.getElementById('auth-status').textContent = 'Erro ao conectar. Recarregue a página.';
+        dom.authStatus.textContent = 'Erro ao conectar. Recarregue a página.';
       }
     }
 
