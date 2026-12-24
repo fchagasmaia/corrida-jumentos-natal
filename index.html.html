@@ -346,7 +346,16 @@
     // INICIALIZAÇÃO FIREBASE
     // =============================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'natal-jumentos-app';
-    const firebaseConfig = JSON.parse(__firebase_config);
+    const firebaseConfig = JSON.parse(const firebaseConfig = {
+  apiKey: "AIzaSyBtso6BAfc2LQHAkN_h7JjrKqSTYOyPP80",
+  authDomain: "corrida-jumentos-natal.firebaseapp.com",
+  projectId: "corrida-jumentos-natal",
+  storageBucket: "corrida-jumentos-natal.firebasestorage.app",
+  messagingSenderId: "188388246768",
+  appId: "1:188388246768:web:55aa184df9adbfff19ee35"
+};
+
+const appId = "corrida-jumentos-natal";);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
