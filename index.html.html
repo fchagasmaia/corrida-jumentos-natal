@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Corrida de Jumentos - Natal Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rye&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #1f110c;
+      --paper: #fdf0d5;
+      --natal-red: #c1121f;
+      --natal-green: #2d6a4f;
+      --gold: #fcbf49;
+    }
+
+    * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      font-family: 'Fredoka', sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-cordel {
+      font-family: 'Rye', serif;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-sertao {
+      background: linear-gradient(180deg, #f4a261 0%, #c1121f 100%);
+      border: 4px solid #2c1810;
+      box-shadow: 0 7px 0 #2c1810, 0 12px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+    }
+
+    .btn-sertao:active, .btn-sertao.pressed {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #2c1810, 0 4px 8px rgba(0, 0, 0, 0.45);
+      filter: brightness(1.08);
+    }
+
+    .btn-sertao.turbo-btn {
+      background: linear-gradient(180deg, #80ed99 0%, #2d6a4f 100%);
+      box-shadow: 0 7px 0 #2c1810, 0 0 24px rgba(128, 237, 153, 0.7);
+    }
+
+    .btn-sertao.green-btn {
+      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+    }
+
+    .btn-sertao.disabled-btn {
+      background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+      filter: grayscale(0.5);
+      cursor: not-allowed;
+    }
+
+    .cordel-card {
+      background-color: #fdf0d5;
+      border: 4px solid #2c1810;
+      box-shadow: 6px 6px 0 #2c1810;
+    }
+
+    .light-bulb {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 3px solid #2c1810;
+      background: #4a3728;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.65);
+      transition: background-color 0.1s ease, box-shadow 0.1s ease;
+    }
+    .light-bulb.red-on {
+      background: #e63946;
+      box-shadow: 0 0 16px #e63946, inset 0 -2px 4px rgba(0,0,0,0.3);
+    }
+    .light-bulb.green-on {
+      background: #52b788;
+      box-shadow: 0 0 20px #80ed99, inset 0 -2px 4px rgba(0,0,0,0.3);
+    }
+
+    @keyframes popBounce {
+      0% { transform: translate(-50%, -50%) scale(0.6) rotate(-4deg); opacity: 0; }
+      50% { transform: translate(-50%, -50%) scale(1.1) rotate(2deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(-2deg); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popBounce 0.25s ease-out forwards;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-[#1f110c] text-[#2c1810]">
+
+  <!-- Container Principal -->
+  <div class="relative w-full h-full max-w-5xl flex flex-col bg-[#e9c46a] md:border-x-4 md:border-[#2c1810] shadow-2xl overflow-hidden">
+
+    <!-- HUD Superior (Corrida) -->
+    <header id="hud" class="hidden absolute top-0 left-0 right-0 z-20 p-2 sm:p-3 flex flex-col gap-2 pointer-events-none">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div class="cordel-card rounded-xl px-2.5 sm:px-3 py-1 flex items-baseline gap-1">
+            <span class="text-[10px] sm:text-xs font-bold uppercase text-[#7f4f24]">Pos</span>
+            <span id="hud-pos" class="font-cordel text-lg sm:text-2xl text-[#c1121f]">1º</span>
+          </div>
+          <div class="cordel-card rounded-xl px-2.5 sm:px-3 py-1 flex items-baseline gap-1">
+            <span id="hud-dist" class="font-bold text-sm sm:text-lg text-[#2c1810]">0</span>
+            <span class="text-[10px] sm:text-xs font-bold text-[#7f4f24]">/ 250m</span>
+          </div>
+          <div class="cordel-card rounded-xl px-2.5 py-1 flex items-center gap-1 bg-[#2d6a4f] text-[#fdf0d5]">
+            <span class="text-[10px] font-bold uppercase opacity-80">Sala</span>
+            <span id="hud-room-code" class="font-cordel text-xs sm:text-sm tracking-wider">----</span>
+          </div>
+          <div id="turbo-badge" class="hidden bg-[#2d6a4f] text-[#fdf0d5] border-2 border-[#2c1810] rounded-xl px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_#2c1810]">
+            ⚡ TURBO!
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-music" class="pointer-events-auto cordel-card rounded-xl px-2.5 py-1.5 flex items-center gap-1 hover:bg-[#fae1b8] active:translate-y-0.5 transition" title="Ligar/Desligar Forró Natalino">
+            <span id="music-icon" class="text-base leading-none">🎵</span>
+            <span class="hidden sm:inline text-xs font-bold text-[#2c1810]">Forró</span>
+          </button>
+          <button id="btn-mute" class="pointer-events-auto cordel-card rounded-xl px-2.5 py-1.5 flex items-center gap-1 hover:bg-[#fae1b8] active:translate-y-0.5 transition" title="Ligar/Desligar Efeitos Sonoros">
+            <span id="mute-icon" class="text-base leading-none">🔊</span>
+            <span class="hidden sm:inline text-xs font-bold text-[#2c1810]">SFX</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimapa Dinâmico -->
+      <div class="cordel-card rounded-xl px-3 py-1.5 bg-[#fdf0d5]/95">
+        <div id="minimap-track" class="relative h-5 w-full bg-[#e6ccb2] rounded-full border-2 border-[#2c1810]">
+          <div class="absolute right-0 top-0 bottom-0 w-2.5 bg-[#2c1810] rounded-r-full flex flex-col justify-between overflow-hidden">
+            <span class="w-full h-1 bg-[#fdf0d5]"></span>
+            <span class="w-full h-1 bg-[#fdf0d5]"></span>
+            <span class="w-full h-1 bg-[#fdf0d5]"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Área do Canvas -->
+    <div id="canvas-wrapper" class="relative flex-1 w-full overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Semáforo de Largada -->
+      <div id="semaphore-overlay" class="hidden absolute top-24 sm:top-28 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 pointer-events-none">
+        <div class="bg-[#2c1810] border-4 border-[#fdf0d5] rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-2xl">
+          <div id="light-1" class="light-bulb"></div>
+          <div id="light-2" class="light-bulb"></div>
+          <div id="light-3" class="light-bulb"></div>
+          <div id="light-go" class="light-bulb"></div>
+        </div>
+        <div id="semaphore-text" class="font-cordel text-2xl sm:text-4xl text-[#fdf0d5] drop-shadow-[0_3px_0_#2c1810]">
+          PREPARE-SE!
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div id="feedback-toast" class="hidden absolute top-1/2 left-1/2 z-20 pointer-events-none">
+        <div id="feedback-box" class="bg-[#2d6a4f] text-[#fdf0d5] border-4 border-[#2c1810] shadow-[6px_6px_0_#2c1810] rounded-2xl px-5 py-2.5 font-cordel text-2xl sm:text-3xl text-center whitespace-nowrap">
+          VAI!
+        </div>
+      </div>
+
+      <!-- Banner Empacou -->
+      <div id="empacou-banner" class="hidden absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+        <div class="bg-[#c1121f] text-[#fdf0d5] border-4 border-[#2c1810] shadow-[6px_6px_0_#2c1810] rounded-2xl px-6 py-3 -rotate-3 text-center">
+          <p class="font-cordel text-3xl sm:text-4xl leading-tight">EMPACOU!</p>
+          <p class="text-sm font-bold text-[#fcbf49]">IÓÓÓ-ÓÓÓ! Espere acalmar...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel Inferior (Controles da Corrida) -->
+    <footer id="controls-panel" class="hidden z-20 bg-[#3d2314] border-t-4 border-[#2c1810] p-3 sm:p-4 flex flex-col gap-2.5">
+      <div class="flex flex-col gap-1">
+        <div class="flex justify-between items-center text-xs sm:text-sm font-bold text-[#fdf0d5]">
+          <span>🎅 Teimosia / Ritmo</span>
+          <span id="teimosia-status" class="text-[#fcbf49]">Mantenha na faixa verde!</span>
+        </div>
+        <div class="relative h-5 sm:h-6 w-full bg-[#2c1810] rounded-full border-2 border-[#fdf0d5]/40 overflow-hidden">
+          <div class="absolute top-0 bottom-0 bg-[#2d6a4f]/65 border-x-2 border-[#80ed99]" style="left: 48%; width: 30%;"></div>
+          <div class="absolute top-0 bottom-0 bg-[#c1121f]/55" style="left: 78%; width: 22%;"></div>
+          <div id="teimosia-fill" class="h-full rounded-full transition-all duration-75" style="width: 0%; background: linear-gradient(90deg, #e9c46a, #f4a261);"></div>
+        </div>
+      </div>
+
+      <button id="btn-tap" class="btn-sertao w-full py-4 sm:py-5 rounded-2xl text-[#fdf0d5] font-cordel text-2xl sm:text-3xl tracking-wider flex items-center justify-center gap-3 cursor-pointer">
+        <span>👆</span>
+        <span id="btn-tap-text">EMBALAR!</span>
+      </button>
+    </footer>
+
+    <!-- TELA 1: Menu Inicial & Criação/Entrada em Sala -->
+    <div id="screen-menu" class="absolute inset-0 z-30 bg-[#1f110c]/85 flex items-center justify-center p-3 overflow-y-auto">
+      <div class="cordel-card rounded-3xl p-5 sm:p-6 max-w-md w-full text-center flex flex-col gap-3.5 my-auto">
+        <div class="flex flex-col items-center gap-1">
+          <span class="bg-[#c1121f] text-[#fdf0d5] border-2 border-[#2c1810] rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest">
+            🎄 Edição Especial de Natal • Online
+          </span>
+          <h1 class="font-cordel text-2xl sm:text-3xl text-[#2c1810] leading-tight mt-1">
+            Corrida de Jumentos<br><span class="text-[#c1121f]">Natal Online</span>
+          </h1>
+        </div>
+
+        <!-- Apelido -->
+        <div class="text-left">
+          <label class="text-xs font-bold text-[#7f4f24] uppercase ml-1">Seu Apelido</label>
+          <input id="input-name" type="text" maxlength="14" placeholder="Ex: Tio Zé, Bia, Painho..."
+            class="w-full mt-0.5 px-3 py-2 rounded-xl border-3 border-[#2c1810] bg-white font-bold text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]"
+            value="Sertanejo">
+        </div>
+
+        <!-- Escolha da Skin / Cor do Jumento -->
+        <div class="text-left">
+          <label class="text-xs font-bold text-[#7f4f24] uppercase ml-1">Escolha seu Jumento (com gorro!)</label>
+          <div id="skin-picker" class="grid grid-cols-5 gap-2 mt-1">
+            <!-- Gerado via JS -->
+          </div>
+        </div>
+
+        <!-- Status Firebase -->
+        <p id="auth-status" class="text-xs font-bold text-[#2d6a4f]">Conectando ao servidor natalino...</p>
+
+        <!-- Botão Criar Sala -->
+        <button id="btn-create-room" disabled class="btn-sertao green-btn w-full py-3 rounded-2xl font-cordel text-lg sm:text-xl text-[#fdf0d5] disabled:opacity-50 cursor-pointer">
+          🎄 CRIAR SALA NOVA
+        </button>
+
+        <div class="flex items-center gap-2 text-xs font-bold text-[#7f4f24]">
+          <span class="flex-1 h-0.5 bg-[#2c1810]/20"></span>
+          <span>OU ENTRE EM UMA SALA</span>
+          <span class="flex-1 h-0.5 bg-[#2c1810]/20"></span>
+        </div>
+
+        <!-- Entrar com Código -->
+        <div class="flex gap-2">
+          <input id="input-room-code" type="text" maxlength="5" placeholder="CÓDIGO"
+            class="w-28 sm:w-32 px-3 py-2.5 rounded-xl border-3 border-[#2c1810] bg-white font-cordel text-center text-lg uppercase text-[#2c1810] focus:outline-none focus:ring-2 focus:ring-[#c1121f]">
+          <button id="btn-join-room" disabled class="btn-sertao flex-1 py-2.5 rounded-2xl font-cordel text-base sm:text-lg text-[#fdf0d5] disabled:opacity-50 cursor-pointer">
+            ENTRAR
+          </button>
+        </div>
+
+        <p id="menu-error" class="hidden text-xs font-bold text-[#c1121f] bg-[#fae1b8] border border-[#c1121f] rounded-lg px-2 py-1"></p>
+      </div>
+    </div>
+
+    <!-- TELA 2: Sala de Espera (Lobby) -->
+    <div id="screen-lobby" class="hidden absolute inset-0 z-30 bg-[#1f110c]/85 flex items-center justify-center p-3 overflow-y-auto">
+      <div class="cordel-card rounded-3xl p-5 sm:p-6 max-w-md w-full text-center flex flex-col gap-3.5 my-auto">
+        <div class="flex items-center justify-between">
+          <button id="btn-leave-room" class="text-xs font-bold text-[#c1121f] underline cursor-pointer">← Sair</button>
+          <span class="bg-[#2d6a4f] text-[#fdf0d5] border-2 border-[#2c1810] rounded-full px-3 py-0.5 text-[11px] font-bold uppercase">Sala Aberta</span>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold text-[#7f4f24] uppercase">Código para a família entrar:</p>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span id="lobby-room-code" class="font-cordel text-4xl tracking-widest text-[#c1121f] bg-white border-3 border-[#2c1810] rounded-2xl px-5 py-1.5">----</span>
+            <button id="btn-copy-code" class="cordel-card rounded-xl px-3 py-2 text-sm font-bold bg-[#fcbf49] hover:brightness-105 cursor-pointer" title="Copiar código">
+              📋
+            </button>
+          </div>
+          <p id="copy-feedback" class="hidden text-[11px] font-bold text-[#2d6a4f] mt-1">Código copiado!</p>
+        </div>
+
+        <!-- Lista de Jogadores -->
+        <div class="bg-[#fae1b8] border-3 border-[#2c1810] rounded-2xl p-3 text-left max-h-48 overflow-y-auto">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-bold uppercase text-[#7f4f24]">Competidores</span>
+            <span id="lobby-count" class="text-xs font-bold text-[#2d6a4f]">0 jogadores</span>
+          </div>
+          <div id="lobby-players-list" class="flex flex-col gap-1.5">
+            <!-- Dinâmico -->
+          </div>
+        </div>
+
+        <!-- Botão Largar (Host) ou Mensagem (Convidado) -->
+        <button id="btn-host-start" class="hidden btn-sertao green-btn w-full py-3.5 rounded-2xl font-cordel text-2xl text-[#fdf0d5] cursor-pointer">
+          🚀 LARGAR!
+        </button>
+        <div id="guest-wait-msg" class="hidden bg-[#e9c46a] border-2 border-[#2c1810] rounded-xl px-3 py-2.5 text-sm font-bold text-[#2c1810]">
+          ⏳ Aguardando o anfitrião dar a largada...
+        </div>
+      </div>
+    </div>
+
+    <!-- TELA 3: Pódio Final -->
+    <div id="screen-end" class="hidden absolute inset-0 z-30 bg-[#1f110c]/85 flex items-center justify-center p-3 overflow-y-auto">
+      <div class="cordel-card rounded-3xl p-5 sm:p-6 max-w-md w-full text-center flex flex-col gap-3.5 my-auto">
+        <div id="end-badge" class="text-5xl">🏆</div>
+        <h2 id="end-title" class="font-cordel text-3xl text-[#c1121f]">FIM DA CORRIDA!</h2>
+
+        <!-- Ranking Ao Vivo -->
+        <div class="bg-[#fae1b8] border-3 border-[#2c1810] rounded-2xl p-3 text-left max-h-52 overflow-y-auto">
+          <p class="text-xs font-bold uppercase text-[#7f4f24] mb-2">Classificação da Família</p>
+          <div id="podium-list" class="flex flex-col gap-1.5">
+            <!-- Dinâmico -->
+          </div>
+        </div>
+
+        <button id="btn-host-restart" class="hidden btn-sertao green-btn w-full py-3.5 rounded-2xl font-cordel text-xl text-[#fdf0d5] cursor-pointer">
+          🔄 CORRER DE NOVO
+        </button>
+        <p id="guest-restart-msg" class="hidden text-xs font-bold text-[#7f4f24]">
+          Aguardando o anfitrião iniciar a revanche...
+        </p>
+        <button id="btn-back-menu" class="text-xs font-bold text-[#c1121f] underline cursor-pointer">
+          Voltar ao menu inicial
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase + Lógica do Jogo -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =============================================
+    // INICIALIZAÇÃO FIREBASE
+    // =============================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'natal-jumentos-app';
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentRoomCode = null;
+    let isHost = false;
+    let roomUnsub = null;
+    let playersUnsub = null;
+    let syncInterval = null;
+    let roomData = null;
+    let remotePlayers = {}; // uid -> data
+
+    // =============================================
+    // SKINS DE JUMENTOS
+    // =============================================
+    const SKINS = [
+      { id: 'castanho', name: 'Castanho', body: '#8d6e63', rider: '#c1121f', emoji: '🤎' },
+      { id: 'cinza',    name: 'Cinza',    body: '#7f8c8d', rider: '#2d6a4f', emoji: '🩶' },
+      { id: 'caramelo', name: 'Caramelo', body: '#b07d4f', rider: '#1d3557', emoji: '🧡' },
+      { id: 'escuro',   name: 'Noite',    body: '#4a4e69', rider: '#e9c46a', emoji: '🖤' },
+      { id: 'neve',     name: 'Nevado',   body: '#d6ccc2', rider: '#9b2226', emoji: '🤍' }
+    ];
+    let selectedSkin = SKINS[0];
+
+    const skinPicker = document.getElementById('skin-picker');
+    SKINS.forEach((skin, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `rounded-xl p-1.5 border-3 border-[#2c1810] flex flex-col items-center justify-center transition cursor-pointer ${i === 0 ? 'bg-[#fcbf49] scale-105' : 'bg-white'}`;
+      btn.innerHTML = `<span class="text-lg leading-none">${skin.emoji}</span><span class="text-[9px] font-bold mt-0.5">${skin.name}</span>`;
+      btn.addEventListener('click', () => {
+        selectedSkin = skin;
+        Array.from(skinPicker.children).forEach(el => {
+          el.classList.remove('bg-[#fcbf49]', 'scale-105');
+          el.classList.add('bg-white');
+        });
+        btn.classList.remove('bg-white');
+        btn.classList.add('bg-[#fcbf49]', 'scale-105');
+      });
+      skinPicker.appendChild(btn);
+    });
+
+    // =============================================
+    // ÁUDIO: FORRÓ PÉ DE SERRA 156 BPM + SINOS NATALINOS
+    // =============================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      musicMuted: false,
+      musicGain: null,
+      noiseBuffer: null,
+      isPlayingMusic: false,
+      musicTimer: null,
+      stepIndex: 0,
+      bpm: 156,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.value = 0.28;
+            this.musicGain.connect(this.ctx.destination);
+            const sr = this.ctx.sampleRate;
+            this.noiseBuffer = this.ctx.createBuffer(1, sr * 0.2, sr);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      startForro() {
+        this.init();
+        if (!this.ctx) return;
+        this.setMusicVolume(this.musicMuted ? 0 : 0.28);
+        if (this.isPlayingMusic) return;
+        this.isPlayingMusic = true;
+        this.stepIndex = 0;
+        const stepMs = (60 / this.bpm / 4) * 1000;
+        const self = this;
+
+        const melody = {
+          0: 587.33, 2: 659.25, 3: 739.99, 4: 880.00, 6: 739.99, 8: 659.25, 10: 587.33, 12: 739.99, 14: 659.25,
+          16: 554.37, 18: 659.25, 20: 783.99, 22: 659.25, 24: 554.37, 26: 440.00, 28: 554.37, 30: 659.25,
+          32: 783.99, 34: 880.00, 36: 987.77, 38: 880.00, 40: 783.99, 42: 659.25, 44: 587.33, 46: 783.99,
+          48: 659.25, 50: 554.37, 52: 523.25, 54: 554.37, 56: 659.25, 58: 783.99, 60: 659.25, 62: 554.37
+        };
+        const bassLine = {
+          0: 146.83, 6: 220.00, 8: 146.83, 14: 185.00,
+          16: 110.00, 22: 164.81, 24: 110.00, 30: 138.59,
+          32: 196.00, 38: 146.83, 40: 196.00, 46: 164.81,
+          48: 110.00, 54: 164.81, 56: 138.59, 62: 164.81
+        };
+
+        this.musicTimer = setInterval(() => {
+          if (!self.isPlayingMusic || !self.ctx || self.ctx.state !== 'running') return;
+          const step = self.stepIndex % 64;
+          const beatStep = step % 16;
+          const now = self.ctx.currentTime;
+
+          if (beatStep === 0 || beatStep === 6 || beatStep === 8) self.playZabumba(now, beatStep === 0 ? 0.95 : 0.72);
+          if (beatStep === 3 || beatStep === 11 || beatStep === 14) self.playBacalhau(now, beatStep === 14 ? 0.4 : 0.55);
+          if (beatStep % 2 === 0 || beatStep === 3 || beatStep === 7 || beatStep === 11 || beatStep === 15) {
+            self.playTriangle(now, beatStep === 2 || beatStep === 6 || beatStep === 10 || beatStep === 14);
+          }
+          // Leve sino de Natal nos tempos fortes
+          if (step === 0 || step === 32) self.playJingleBell(now);
+          if (bassLine[step]) self.playBass(now, bassLine[step]);
+          if (melody[step]) self.playSanfona(now, melody[step]);
+          self.stepIndex++;
+        }, stepMs);
+      },
+      setMusicVolume(val) {
+        if (!this.musicGain || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.musicGain.gain.cancelScheduledValues(now);
+        this.musicGain.gain.setTargetAtTime(val, now, 0.08);
+      },
+      toggleMusic() {
+        this.musicMuted = !this.musicMuted;
+        if (!this.musicMuted && !this.isPlayingMusic) this.startForro();
+        this.setMusicVolume(this.musicMuted ? 0 : (gameState === 'finished' ? 0.12 : 0.28));
+        return !this.musicMuted;
+      },
+      playZabumba(now, vol) {
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.105);
+        gain.gain.setValueAtTime(vol * 0.8, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(gain); gain.connect(this.musicGain);
+        osc.start(now); osc.stop(now + 0.14);
+      },
+      playBacalhau(now, vol) {
+        if (!this.noiseBuffer) return;
+        const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(1950, now); filter.Q.setValueAtTime(2.8, now);
+        const gain = this.ctx.createGain(); gain.gain.setValueAtTime(vol * 0.48, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+        src.connect(filter); filter.connect(gain); gain.connect(this.musicGain);
+        src.start(now); src.stop(now + 0.048);
+      },
+      playTriangle(now, isOpen) {
+        if (!this.noiseBuffer) return;
+        const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.setValueAtTime(isOpen ? 6400 : 8400, now);
+        const gain = this.ctx.createGain(); const dur = isOpen ? 0.072 : 0.028;
+        gain.gain.setValueAtTime(isOpen ? 0.22 : 0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(filter); filter.connect(gain); gain.connect(this.musicGain);
+        src.start(now); src.stop(now + dur + 0.008);
+      },
+      playJingleBell(now) {
+        [1760, 2349].forEach(f => {
+          const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain); gain.connect(this.musicGain);
+          osc.start(now); osc.stop(now + 0.24);
+        });
+      },
+      playBass(now, freq) {
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain); gain.connect(this.musicGain);
+        osc.start(now); osc.stop(now + 0.19);
+      },
+      playSanfona(now, freq) {
+        const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+        o1.type = 'sawtooth'; o2.type = 'triangle';
+        o1.frequency.setValueAtTime(freq, now); o2.frequency.setValueAtTime(freq * 1.003, now);
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(2200, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.16, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.155);
+        o1.connect(filter); o2.connect(filter); filter.connect(gain); gain.connect(this.musicGain);
+        o1.start(now); o2.start(now); o1.stop(now + 0.165); o2.stop(now + 0.165);
+      },
+      playHoof(isTurbo) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime((isTurbo ? 235 : 165) + Math.random() * 45, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.065);
+        gain.gain.setValueAtTime(isTurbo ? 0.22 : 0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      },
+      playBeep(isGreen) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = isGreen ? 'triangle' : 'sine'; osc.frequency.setValueAtTime(isGreen ? 880 : 420, now);
+        gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + (isGreen ? 0.42 : 0.18));
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + (isGreen ? 0.45 : 0.2));
+      },
+      playFalseStart() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(160, now); osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.32);
+      },
+      playBray() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(480, now); osc.frequency.linearRampToValueAtTime(640, now + 0.11);
+        osc.frequency.linearRampToValueAtTime(190, now + 0.30); osc.frequency.linearRampToValueAtTime(440, now + 0.42); osc.frequency.linearRampToValueAtTime(145, now + 0.65);
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(900, now); filter.Q.setValueAtTime(1.5, now);
+        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.7);
+      },
+      playFanfare(isWin) {
+        if (this.muted || !this.ctx) return;
+        const notes = isWin ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 329.63];
+        notes.forEach((freq, i) => {
+          const now = this.ctx.currentTime + i * 0.11, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.35);
+        });
+      }
+    };
+
+    // =============================================
+    // ESTADO DO JOGO & CANVAS
+    // =============================================
+    const RACE_DISTANCE = 250;
+    const PIXELS_PER_METER = 26;
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('canvas-wrapper');
+
+    let gameState = 'menu'; // 'menu' | 'lobby' | 'countdown' | 'racing' | 'finished'
+    let viewW = 800, viewH = 400;
+    let cameraX = 0;
+    let lastFrame = 0;
+    let startTimestamp = 0; // timestamp sincronizado do servidor
+    let perfectStartWindow = false;
+    let localFinished = false;
+    let lastBeepStep = -1;
+    let toastTimeout = null;
+
+    let myPlayer = { x: 0, speed: 0, teimosia: 0, empacadoTimer: 0, stunTimer: 0, animPhase: 0, finishTime: null };
+    let particles = [];
+    let cacti = [];
+    let stars = [];
+    let snowFlakes = [];
+
+    function initScenery() {
+      cacti = [];
+      for (let i = 0; i < 40; i++) {
+        cacti.push({ x: i * 190 + Math.random() * 80, h: 38 + Math.random() * 44, armL: Math.random() > 0.3, armR: Math.random() > 0.3 });
+      }
+      stars = [];
+      for (let i = 0; i < 45; i++) {
+        stars.push({ x: Math.random(), y: Math.random() * 0.45, r: 1 + Math.random() * 2, phase: Math.random() * Math.PI * 2 });
+      }
+      snowFlakes = [];
+      for (let i = 0; i < 35; i++) {
+        snowFlakes.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, speed: 0.04 + Math.random() * 0.06, drift: Math.random() * 0.03 });
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(300, rect.width);
+      viewH = Math.max(220, rect.height);
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function showToast(text, bgColor = '#2d6a4f') {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      const box = document.getElementById('feedback-box');
+      const toast = document.getElementById('feedback-toast');
+      box.textContent = text;
+      box.style.backgroundColor = bgColor;
+      toast.classList.remove('hidden', 'animate-pop');
+      void toast.offsetWidth;
+      toast.classList.add('animate-pop');
+      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 900);
+    }
+
+    function showMenuError(msg) {
+      const el = document.getElementById('menu-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function spawnParticles(x, y, count = 4, type = 'dust') {
+      for (let i = 0; i < count; i++) {
+        let color = '#d4a373';
+        if (type === 'turbo') color = Math.random() > 0.4 ? '#fcbf49' : '#80ed99';
+        if (type === 'smoke') color = Math.random() > 0.5 ? '#e5e5e5' : '#a8a8a8';
+        particles.push({
+          x, y: y + (Math.random() * 10 - 5),
+          vx: type === 'smoke' ? (Math.random() * 60 - 30) : -(70 + Math.random() * 110 + (type === 'turbo' ? 70 : 0)),
+          vy: type === 'smoke' ? -(35 + Math.random() * 55) : -(12 + Math.random() * 38),
+          size: (type === 'smoke' ? 7 : 4) + Math.random() * 6,
+          life: 0.4 + Math.random() * 0.2, maxLife: 0.6, color
+        });
+      }
+    }
+
+    function playerScreenX() { return viewW * 0.28; }
+
+    function getSortedPlayerIds() {
+      return Object.keys(remotePlayers).sort();
+    }
+
+    function getLaneYByIndex(idx, total) {
+      const roadTop = viewH * 0.54;
+      const roadH = viewH * 0.42;
+      const lanes = Math.max(1, total);
+      const laneH = roadH / lanes;
+      return roadTop + laneH * idx + laneH * 0.68;
+    }
+
+    // =============================================
+    // INTERAÇÃO (EMBALAR / LARGADA)
+    // =============================================
+    function triggerTap() {
+      SoundFX.init();
+      if (gameState === 'countdown') {
+        if (myPlayer.stunTimer <= 0) {
+          myPlayer.stunTimer = 1.25;
+          SoundFX.playFalseStart();
+          showToast('QUEIMOU A LARGADA!', '#c1121f');
+        }
+        return;
+      }
+      if (gameState !== 'racing' || localFinished) return;
+      if (myPlayer.empacadoTimer > 0 || myPlayer.stunTimer > 0) return;
+
+      if (perfectStartWindow && Date.now() - startTimestamp <= 550) {
+        perfectStartWindow = false;
+        myPlayer.speed = 25;
+        myPlayer.teimosia = 55;
+        showToast('LARGADA PERFEITA!', '#2d6a4f');
+        SoundFX.playBeep(true);
+        spawnParticles(playerScreenX() - 20, viewH * 0.72, 12, 'turbo');
+        return;
+      }
+      perfectStartWindow = false;
+
+      myPlayer.teimosia += 13.5;
+      if (myPlayer.teimosia >= 100) {
+        myPlayer.teimosia = 100;
+        myPlayer.speed = 0;
+        myPlayer.empacadoTimer = 1.8;
+        document.getElementById('empacou-banner').classList.remove('hidden');
+        const btn = document.getElementById('btn-tap');
+        btn.classList.add('disabled-btn'); btn.classList.remove('turbo-btn');
+        document.getElementById('btn-tap-text').textContent = 'ACALMANDO...';
+        SoundFX.playBray();
+        spawnParticles(playerScreenX() + 18, viewH * 0.68, 14, 'smoke');
+        return;
+      }
+
+      const inTurbo = myPlayer.teimosia >= 48 && myPlayer.teimosia <= 78;
+      const boost = inTurbo ? 6.8 : 4.2;
+      myPlayer.speed = Math.min(inTurbo ? 30 : 22, myPlayer.speed + boost);
+      SoundFX.playHoof(inTurbo);
+      spawnParticles(playerScreenX() - 24, viewH * 0.75, inTurbo ? 6 : 3, inTurbo ? 'turbo' : 'dust');
+    }
+
+    // =============================================
+    // LOOP DE JOGO & RENDERIZAÇÃO
+    // =============================================
+    function update(dt) {
+      // Neve sutil contínua
+      snowFlakes.forEach(s => {
+        s.y += s.speed * dt;
+        s.x += Math.sin(performance.now() / 1000 + s.drift * 100) * 0.01 * dt;
+        if (s.y > 1) { s.y = -0.02; s.x = Math.random(); }
+      });
+
+      // Controle do Semáforo sincronizado pelo startTimestamp
+      if (gameState === 'countdown' && startTimestamp > 0) {
+        const diff = startTimestamp - Date.now(); // ms restantes para o verde
+        const l1 = document.getElementById('light-1');
+        const l2 = document.getElementById('light-2');
+        const l3 = document.getElementById('light-3');
+        const lg = document.getElementById('light-go');
+        const txt = document.getElementById('semaphore-text');
+
+        if (diff > 2000) {
+          txt.textContent = 'PREPARE-SE!';
+        } else if (diff > 1300) {
+          if (lastBeepStep !== 1) { lastBeepStep = 1; l1.classList.add('red-on'); SoundFX.playBeep(false); }
+        } else if (diff > 650) {
+          if (lastBeepStep !== 2) { lastBeepStep = 2; l2.classList.add('red-on'); SoundFX.playBeep(false); }
+        } else if (diff > 0) {
+          if (lastBeepStep !== 3) { lastBeepStep = 3; l3.classList.add('red-on'); SoundFX.playBeep(false); }
+        } else {
+          // VAI!
+          [l1, l2, l3].forEach(el => el.classList.remove('red-on'));
+          lg.classList.add('green-on');
+          txt.textContent = 'VAI!!';
+          SoundFX.playBeep(true);
+          gameState = 'racing';
+          perfectStartWindow = true;
+          document.getElementById('teimosia-status').textContent = 'Mantenha na faixa verde!';
+          setTimeout(() => document.getElementById('semaphore-overlay').classList.add('hidden'), 650);
+        }
+      }
+
+      if (gameState === 'racing') {
+        if (myPlayer.stunTimer > 0) myPlayer.stunTimer = Math.max(0, myPlayer.stunTimer - dt);
+
+        if (myPlayer.empacadoTimer > 0) {
+          myPlayer.empacadoTimer -= dt;
+          myPlayer.teimosia = Math.max(22, (myPlayer.empacadoTimer / 1.8) * 100);
+          if (myPlayer.empacadoTimer <= 0) {
+            myPlayer.empacadoTimer = 0; myPlayer.teimosia = 22;
+            document.getElementById('empacou-banner').classList.add('hidden');
+            const btn = document.getElementById('btn-tap');
+            btn.classList.remove('disabled-btn');
+            document.getElementById('btn-tap-text').textContent = 'EMBALAR!';
+          }
+        } else if (!localFinished) {
+          myPlayer.teimosia = Math.max(0, myPlayer.teimosia - dt * 21.5);
+          const inTurbo = myPlayer.teimosia >= 48 && myPlayer.teimosia <= 78 && myPlayer.speed > 12;
+          myPlayer.speed = Math.max(0, myPlayer.speed - (inTurbo ? 4.0 : 6.4) * dt);
+        } else {
+          myPlayer.speed = Math.max(0, myPlayer.speed - 12 * dt);
+        }
+
+        if (myPlayer.stunTimer <= 0 && myPlayer.empacadoTimer <= 0) {
+          myPlayer.x = Math.min(RACE_DISTANCE, myPlayer.x + myPlayer.speed * dt);
+          myPlayer.animPhase += myPlayer.speed * dt * 0.78;
+        }
+
+        // Atualiza barra de teimosia e HUD
+        const t = Math.round(myPlayer.teimosia);
+        const fill = document.getElementById('teimosia-fill');
+        const status = document.getElementById('teimosia-status');
+        const turboBadge = document.getElementById('turbo-badge');
+        const btnTap = document.getElementById('btn-tap');
+        fill.style.width = `${t}%`;
+
+        if (myPlayer.empacadoTimer > 0) {
+          fill.style.background = '#c1121f'; status.textContent = 'EMPACADO! Espere...'; turboBadge.classList.add('hidden');
+        } else if (t >= 48 && t <= 78) {
+          fill.style.background = 'linear-gradient(90deg, #2d6a4f, #80ed99)'; status.textContent = '⚡ GALOPE TURBO!';
+          turboBadge.classList.remove('hidden'); btnTap.classList.add('turbo-btn');
+        } else if (t > 78) {
+          fill.style.background = 'linear-gradient(90deg, #f77f00, #c1121f)'; status.textContent = '⚠️ CUIDADO! Vai empacar!';
+          turboBadge.classList.add('hidden'); btnTap.classList.remove('turbo-btn');
+        } else {
+          fill.style.background = 'linear-gradient(90deg, #e9c46a, #f4a261)'; status.textContent = 'Mantenha na faixa verde!';
+          turboBadge.classList.add('hidden'); btnTap.classList.remove('turbo-btn');
+        }
+
+        document.getElementById('hud-dist').textContent = Math.floor(myPlayer.x);
+
+        // Verifica chegada
+        if (!localFinished && myPlayer.x >= RACE_DISTANCE) {
+          localFinished = true;
+          myPlayer.finishTime = Number(((Date.now() - startTimestamp) / 1000).toFixed(2));
+          pushMyProgress(true);
+          openPodiumView();
+        }
+      }
+
+      // Interpolação suave dos oponentes
+      Object.keys(remotePlayers).forEach(uid => {
+        if (uid === currentUser?.uid) return;
+        const p = remotePlayers[uid];
+        if (p._displayX === undefined) p._displayX = p.x || 0;
+        p._displayX += ((p.x || 0) - p._displayX) * Math.min(1, dt * 8);
+        if (gameState === 'racing' && (p.x || 0) > (p._prevX || 0)) {
+          p._anim = (p._anim || 0) + dt * 14;
+        }
+        p._prevX = p.x || 0;
+      });
+
+      cameraX = myPlayer.x;
+
+      // Posição no HUD e Minimapa
+      const ids = getSortedPlayerIds();
+      let myPos = 1;
+      ids.forEach(uid => {
+        if (uid === currentUser?.uid) return;
+        const dist = remotePlayers[uid].x || 0;
+        if (dist > myPlayer.x) myPos++;
+      });
+      document.getElementById('hud-pos').textContent = `${myPos}º`;
+      updateMinimap(ids);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function updateMinimap(ids) {
+      const track = document.getElementById('minimap-track');
+      if (!track) return;
+      ids.forEach(uid => {
+        let dot = document.getElementById(`dot-${uid}`);
+        const p = remotePlayers[uid];
+        if (!dot) {
+          dot = document.createElement('div');
+          dot.id = `dot-${uid}`;
+          dot.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-100';
+          const isMe = uid === currentUser?.uid;
+          dot.innerHTML = `<span class="inline-block ${isMe ? 'w-4 h-4 z-10 border-[#fdf0d5]' : 'w-3 h-3 border-[#2c1810]'} rounded-full border-2 shadow-[0_0_0_1.5px_#2c1810]" style="background:${p.riderColor || '#c1121f'}"></span>`;
+          track.appendChild(dot);
+        }
+        const pct = Math.min(100, (((uid === currentUser?.uid ? myPlayer.x : (p._displayX ?? p.x ?? 0)) / RACE_DISTANCE) * 100));
+        dot.style.left = `${pct}%`;
+      });
+    }
+
+    function drawDonkey(x, y, name, bodyColor, riderColor, animPhase, stunned, isTurbo, isMe) {
+      const bob = stunned ? 0 : Math.abs(Math.sin(animPhase)) * 5.5;
+      const leg = stunned ? 0 : Math.sin(animPhase) * 11;
+
+      ctx.save();
+      ctx.translate(x, y - bob);
+
+      if (isTurbo) {
+        ctx.save();
+        ctx.shadowColor = '#fcbf49'; ctx.shadowBlur = 22;
+        ctx.fillStyle = 'rgba(252, 191, 73, 0.28)';
+        ctx.beginPath(); ctx.ellipse(2, -16, 40, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Sombra
+      ctx.fillStyle = 'rgba(44, 24, 16, 0.35)';
+      ctx.beginPath(); ctx.ellipse(0, 11 + bob, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Pernas
+      ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-16 - leg, 11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(-6 + leg, 11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(11, -4); ctx.lineTo(13 + leg, 11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(18 - leg, 11); ctx.stroke();
+
+      // Rabo
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-21, -13); ctx.quadraticCurveTo(-30, -10 + Math.sin(animPhase) * 4, -33, -4); ctx.stroke();
+
+      // Corpo
+      ctx.fillStyle = bodyColor; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.ellipse(0, -12, 23, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Cabeça e orelhas
+      ctx.beginPath(); ctx.moveTo(13, -18); ctx.lineTo(24, -31); ctx.lineTo(36, -24); ctx.lineTo(31, -14); ctx.lineTo(16, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(22, -38, 4, 11, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(26, -37, 3.5, 10, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2c1810'; ctx.beginPath(); ctx.arc(28, -24, 1.8, 0, Math.PI * 2); ctx.fill();
+
+      // Cavaleiro
+      ctx.fillStyle = riderColor;
+      ctx.beginPath(); ctx.roundRect(-8, -34, 15, 19, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e0ac69';
+      ctx.beginPath(); ctx.arc(-1, -40, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Gorrinho de Papai Noel!
+      ctx.fillStyle = '#c1121f';
+      ctx.beginPath(); ctx.moveTo(-8, -43); ctx.lineTo(6, -43); ctx.lineTo(-9, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.roundRect(-9, -45, 16, 4.5, 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-10, -56, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Nome
+      ctx.fillStyle = isMe ? '#fcbf49' : '#fdf0d5';
+      ctx.font = 'bold 11px Fredoka';
+      ctx.textAlign = 'center';
+      ctx.fillText(name || 'Jogador', 0, -64);
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, viewW, viewH);
+      const roadTop = viewH * 0.54;
+      const roadH = viewH - roadTop;
+
+      // 1. Céu de pôr do sol natalino
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, roadTop);
+      skyGrad.addColorStop(0, '#3a0ca3');
+      skyGrad.addColorStop(0.35, '#9d0208');
+      skyGrad.addColorStop(0.75, '#e85d04');
+      skyGrad.addColorStop(1, '#fcbf49');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, roadTop);
+
+      // 2. Estrelas piscantes
+      const sec = performance.now() / 1000;
+      stars.forEach(st => {
+        const alpha = 0.4 + 0.6 * Math.sin(sec * 2.5 + st.phase);
+        ctx.fillStyle = `rgba(255, 245, 200, ${alpha})`;
+        ctx.beginPath(); ctx.arc(st.x * viewW, st.y * viewH, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 3. Lua / Sol
+      const sunX = viewW * 0.78, sunY = viewH * 0.22, sunR = Math.min(viewW, viewH) * 0.11;
+      ctx.fillStyle = 'rgba(253, 240, 213, 0.25)';
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fdf0d5';
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
+
+      // 4. Serras
+      ctx.fillStyle = '#5c261b';
+      ctx.beginPath(); ctx.moveTo(0, roadTop);
+      const hillShift = (cameraX * 3.5) % 320;
+      for (let x = -320; x <= viewW + 320; x += 160) {
+        ctx.quadraticCurveTo(x + 80 - hillShift, roadTop - 75, x + 160 - hillShift, roadTop - 22);
+      }
+      ctx.lineTo(viewW, roadTop); ctx.closePath(); ctx.fill();
+
+      // 5. Mandacarus com Pisca-Pisca de Natal!
+      const cShift = cameraX * 10;
+      const bulbColors = ['#ff4d6d', '#fcbf49', '#80ed99', '#4cc9f0'];
+      cacti.forEach((c, idx) => {
+        const sx = ((c.x - cShift) % (viewW + 420) + (viewW + 420)) % (viewW + 420) - 120;
+        ctx.fillStyle = '#2d6a4f'; ctx.strokeStyle = '#1b4332'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(sx - 5, roadTop - c.h, 10, c.h, 5); ctx.fill(); ctx.stroke();
+        if (c.armL) { ctx.beginPath(); ctx.roundRect(sx - 15, roadTop - c.h * 0.65, 11, 7, 3); ctx.roundRect(sx - 15, roadTop - c.h * 0.85, 7, c.h * 0.25, 3); ctx.fill(); }
+        if (c.armR) { ctx.beginPath(); ctx.roundRect(sx + 4, roadTop - c.h * 0.55, 11, 7, 3); ctx.roundRect(sx + 8, roadTop - c.h * 0.78, 7, c.h * 0.26, 3); ctx.fill(); }
+        // Luzinhas natalinas
+        const b1 = bulbColors[(Math.floor(sec * 3) + idx) % bulbColors.length];
+        const b2 = bulbColors[(Math.floor(sec * 3) + idx + 2) % bulbColors.length];
+        ctx.fillStyle = b1; ctx.beginPath(); ctx.arc(sx, roadTop - c.h + 2, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b2; ctx.beginPath(); ctx.arc(sx - 3, roadTop - c.h * 0.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // 6. Cerca de madeira
+      const fenceSpacing = 70, fShift = (cameraX * PIXELS_PER_METER) % fenceSpacing;
+      ctx.fillStyle = '#5c341d'; ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 2;
+      ctx.fillRect(0, roadTop - 18, viewW, 6); ctx.strokeRect(0, roadTop - 18, viewW, 6);
+      for (let x = -fShift; x < viewW + fenceSpacing; x += fenceSpacing) {
+        ctx.fillRect(x, roadTop - 28, 8, 30); ctx.strokeRect(x, roadTop - 28, 8, 30);
+      }
+
+      // 7. Estrada de terra
+      ctx.fillStyle = '#c67c4e';
+      ctx.fillRect(0, roadTop, viewW, roadH);
+      ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, roadTop); ctx.lineTo(viewW, roadTop); ctx.stroke();
+
+      // 8. Largada e Chegada
+      const startX = playerScreenX() + (0 - cameraX) * PIXELS_PER_METER;
+      if (startX > -30 && startX < viewW + 30) {
+        ctx.fillStyle = '#fdf0d5'; ctx.fillRect(startX - 3, roadTop, 6, roadH);
+      }
+      const finishX = playerScreenX() + (RACE_DISTANCE - cameraX) * PIXELS_PER_METER;
+      if (finishX > -60 && finishX < viewW + 60) {
+        const sq = 16;
+        for (let r = 0; r < roadH / sq; r++) {
+          ctx.fillStyle = r % 2 === 0 ? '#2c1810' : '#fdf0d5'; ctx.fillRect(finishX, roadTop + r * sq, sq, sq);
+          ctx.fillStyle = r % 2 === 0 ? '#fdf0d5' : '#2c1810'; ctx.fillRect(finishX + sq, roadTop + r * sq, sq, sq);
+        }
+        ctx.fillStyle = '#c1121f'; ctx.strokeStyle = '#2c1810'; ctx.lineWidth = 3;
+        ctx.fillRect(finishX - 24, roadTop - 52, 82, 26); ctx.strokeRect(finishX - 24, roadTop - 52, 82, 26);
+        ctx.fillStyle = '#fdf0d5'; ctx.font = 'bold 12px Fredoka'; ctx.textAlign = 'center';
+        ctx.fillText('CHEGADA', finishX + 17, roadTop - 35);
+      }
+
+      // 9. Todos os jumentos da sala
+      const ids = getSortedPlayerIds();
+      ids.forEach((uid, idx) => {
+        const p = remotePlayers[uid];
+        const isMe = uid === currentUser?.uid;
+        const laneY = getLaneYByIndex(idx, ids.length);
+        const sx = isMe ? playerScreenX() : playerScreenX() + ((p._displayX ?? p.x ?? 0) - cameraX) * PIXELS_PER_METER;
+        const isTurbo = isMe && myPlayer.empacadoTimer <= 0 && myPlayer.teimosia >= 48 && myPlayer.teimosia <= 78 && myPlayer.speed > 12;
+        if (sx > -80 && sx < viewW + 80) {
+          drawDonkey(
+            sx, laneY, p.name, p.bodyColor || '#8d6e63', p.riderColor || '#c1121f',
+            isMe ? myPlayer.animPhase : (p._anim || 0),
+            isMe ? (myPlayer.empacadoTimer > 0 || myPlayer.stunTimer > 0) : false,
+            isTurbo, isMe
+          );
+        }
+      });
+
+      // 10. Partículas
+      particles.forEach(p => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      // 11. Neve sutil
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      snowFlakes.forEach(s => {
+        ctx.beginPath(); ctx.arc(s.x * viewW, s.y * viewH, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function loop(ts) {
+      if (!lastFrame) lastFrame = ts;
+      const dt = Math.min(0.05, (ts - lastFrame) / 1000);
+      lastFrame = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // =============================================
+    // FIREBASE: SALAS, SINCRONIZAÇÃO E PÓDIO
+    // =============================================
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'natal_rooms', code);
+    }
+
+    function playersColRef(code) {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'natal_rooms', code, 'players');
+    }
+
+    function playerDocRef(code, uid) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'natal_rooms', code, 'players', uid);
+    }
+
+    async function pushMyProgress(finishedNow = false) {
+      if (!currentUser || !currentRoomCode) return;
+      try {
+        await updateDoc(playerDocRef(currentRoomCode, currentUser.uid), {
+          x: Math.round(myPlayer.x * 10) / 10,
+          finished: finishedNow || localFinished,
+          finishTime: myPlayer.finishTime
+        });
+      } catch (e) { /* silencioso */ }
+    }
+
+    function enterRoom(code, hostFlag) {
+      currentRoomCode = code;
+      isHost = hostFlag;
+      document.getElementById('hud-room-code').textContent = code;
+      document.getElementById('lobby-room-code').textContent = code;
+      document.getElementById('screen-menu').classList.add('hidden');
+      document.getElementById('screen-lobby').classList.remove('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('minimap-track').querySelectorAll('[id^="dot-"]').forEach(el => el.remove());
+
+      gameState = 'lobby';
+      document.getElementById('btn-host-start').classList.toggle('hidden', !isHost);
+      document.getElementById('guest-wait-msg').classList.toggle('hidden', isHost);
+
+      if (roomUnsub) roomUnsub();
+      if (playersUnsub) playersUnsub();
+
+      roomUnsub = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        roomData = snap.data();
+        if (roomData.status === 'racing' && gameState === 'lobby') {
+          startSyncedCountdown(roomData.startTimestamp);
+        } else if (roomData.status === 'racing' && gameState === 'finished' && roomData.startTimestamp !== startTimestamp) {
+          startSyncedCountdown(roomData.startTimestamp);
+        }
+      }, (err) => console.error('Room listener error:', err));
+
+      playersUnsub = onSnapshot(playersColRef(code), (snap) => {
+        remotePlayers = {};
+        snap.forEach(d => {
+          remotePlayers[d.id] = { id: d.id, ...d.data() };
+        });
+        renderLobbyPlayers();
+        if (gameState === 'finished') renderPodium();
+      }, (err) => console.error('Players listener error:', err));
+    }
+
+    function renderLobbyPlayers() {
+      const list = document.getElementById('lobby-players-list');
+      const ids = getSortedPlayerIds();
+      document.getElementById('lobby-count').textContent = `${ids.length} jogador${ids.length === 1 ? '' : 'es'}`;
+      list.innerHTML = '';
+      ids.forEach(uid => {
+        const p = remotePlayers[uid];
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-white border-2 border-[#2c1810] rounded-xl px-3 py-1.5';
+        const isRoomHost = roomData && roomData.hostId === uid;
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full border-2 border-[#2c1810]" style="background:${p.riderColor}"></span>
+            <span class="font-bold text-sm text-[#2c1810]">${p.name}</span>
+          </div>
+          <span class="text-[10px] font-bold uppercase ${isRoomHost ? 'text-[#c1121f]' : 'text-[#2d6a4f]'}">${isRoomHost ? '👑 Anfitrião' : '🎅 Pronto'}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function startSyncedCountdown(ts) {
+      SoundFX.init();
+      SoundFX.startForro();
+      startTimestamp = ts;
+      lastBeepStep = -1;
+      localFinished = false;
+      myPlayer = { x: 0, speed: 0, teimosia: 0, empacadoTimer: 0, stunTimer: 0, animPhase: 0, finishTime: null };
+
+      document.getElementById('screen-lobby').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('controls-panel').classList.remove('hidden');
+      document.getElementById('empacou-banner').classList.add('hidden');
+      document.getElementById('btn-tap').classList.remove('disabled-btn', 'turbo-btn');
+      document.getElementById('btn-tap-text').textContent = 'EMBALAR!';
+      document.getElementById('teimosia-fill').style.width = '0%';
+      document.getElementById('teimosia-status').textContent = 'Espere o sinal verde!';
+
+      ['light-1', 'light-2', 'light-3', 'light-go'].forEach(id => {
+        document.getElementById(id).className = 'light-bulb';
+      });
+      document.getElementById('semaphore-text').textContent = 'PREPARE-SE!';
+      document.getElementById('semaphore-overlay').classList.remove('hidden');
+      resizeCanvas();
+
+      gameState = 'countdown';
+
+      if (syncInterval) clearInterval(syncInterval);
+      syncInterval = setInterval(() => {
+        if (gameState === 'racing' && !localFinished) pushMyProgress(false);
+      }, 150);
+    }
+
+    function openPodiumView() {
+      gameState = 'finished';
+      if (!SoundFX.musicMuted) SoundFX.setMusicVolume(0.12);
+      SoundFX.playFanfare(true);
+      document.getElementById('screen-end').classList.remove('hidden');
+      document.getElementById('btn-host-restart').classList.toggle('hidden', !isHost);
+      document.getElementById('guest-restart-msg').classList.toggle('hidden', isHost);
+      renderPodium();
+    }
+
+    function renderPodium() {
+      const list = document.getElementById('podium-list');
+      const arr = Object.values(remotePlayers).sort((a, b) => {
+        if (a.finished && b.finished) return (a.finishTime || 999) - (b.finishTime || 999);
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return (b.x || 0) - (a.x || 0);
+      });
+      list.innerHTML = '';
+      arr.forEach((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-white border-2 border-[#2c1810] rounded-xl px-3 py-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base">${medal}</span>
+            <span class="w-3 h-3 rounded-full border border-[#2c1810]" style="background:${p.riderColor}"></span>
+            <span class="font-bold text-sm text-[#2c1810]">${p.name}</span>
+          </div>
+          <span class="font-cordel text-sm text-[#c1121f]">${p.finished ? `${p.finishTime}s` : `${Math.floor(p.x || 0)}m`}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    async function leaveRoom() {
+      if (roomUnsub) roomUnsub();
+      if (playersUnsub) playersUnsub();
+      if (syncInterval) clearInterval(syncInterval);
+      if (currentRoomCode && currentUser) {
+        try { await deleteDoc(playerDocRef(currentRoomCode, currentUser.uid)); } catch (e) {}
+      }
+      currentRoomCode = null;
+      gameState = 'menu';
+      document.getElementById('screen-lobby').classList.add('hidden');
+      document.getElementById('screen-end').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('controls-panel').classList.add('hidden');
+      document.getElementById('screen-menu').classList.remove('hidden');
+    }
+
+    // =============================================
+    // EVENTOS DOS BOTÕES
+    // =============================================
+    document.getElementById('btn-create-room').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const name = document.getElementById('input-name').value.trim() || 'Sertanejo';
+      const code = generateRoomCode();
+      try {
+        await setDoc(roomDocRef(code), {
+          hostId: currentUser.uid,
+          status: 'lobby',
+          startTimestamp: 0,
+          createdAt: Date.now()
+        });
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          name,
+          bodyColor: selectedSkin.body,
+          riderColor: selectedSkin.rider,
+          x: 0,
+          finished: false,
+          finishTime: null
+        });
+        enterRoom(code, true);
+      } catch (e) {
+        showMenuError('Erro ao criar sala. Tente novamente.');
+      }
+    });
+
+    document.getElementById('btn-join-room').addEventListener('click', async () => {
+      if (!currentUser) return;
+      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+      if (code.length < 3) return showMenuError('Digite um código válido!');
+      const name = document.getElementById('input-name').value.trim() || 'Vaqueiro';
+      try {
+        const snap = await getDoc(roomDocRef(code));
+        if (!snap.exists()) return showMenuError('Sala não encontrada!');
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          name,
+          bodyColor: selectedSkin.body,
+          riderColor: selectedSkin.rider,
+          x: 0,
+          finished: false,
+          finishTime: null
+        });
+        enterRoom(code, snap.data().hostId === currentUser.uid);
+      } catch (e) {
+        showMenuError('Erro ao entrar na sala.');
+      }
+    });
+
+    document.getElementById('btn-host-start').addEventListener('click', async () => {
+      if (!currentUser || !isHost || !currentRoomCode) return;
+      const ids = getSortedPlayerIds();
+      for (const uid of ids) {
+        await updateDoc(playerDocRef(currentRoomCode, uid), { x: 0, finished: false, finishTime: null });
+      }
+      await updateDoc(roomDocRef(currentRoomCode), {
+        status: 'racing',
+        startTimestamp: Date.now() + 2650
+      });
+    });
+
+    document.getElementById('btn-host-restart').addEventListener('click', async () => {
+      if (!currentUser || !isHost || !currentRoomCode) return;
+      const ids = getSortedPlayerIds();
+      for (const uid of ids) {
+        await updateDoc(playerDocRef(currentRoomCode, uid), { x: 0, finished: false, finishTime: null });
+      }
+      await updateDoc(roomDocRef(currentRoomCode), {
+        status: 'racing',
+        startTimestamp: Date.now() + 2650
+      });
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.value = currentRoomCode;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      const fb = document.getElementById('copy-feedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 1800);
+    });
+
+    document.getElementById('btn-leave-room').addEventListener('click', leaveRoom);
+    document.getElementById('btn-back-menu').addEventListener('click', leaveRoom);
+
+    const btnTap = document.getElementById('btn-tap');
+    btnTap.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      btnTap.classList.add('pressed');
+      triggerTap();
+    });
+    window.addEventListener('pointerup', () => btnTap.classList.remove('pressed'));
+
+    canvas.addEventListener('pointerdown', e => {
+      if (gameState === 'racing' || gameState === 'countdown') {
+        e.preventDefault();
+        triggerTap();
+      }
+    });
+
+    document.getElementById('btn-music').addEventListener('click', () => {
+      const active = SoundFX.toggleMusic();
+      document.getElementById('music-icon').textContent = active ? '🎵' : '🔇';
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      SoundFX.muted = !SoundFX.muted;
+      document.getElementById('mute-icon').textContent = SoundFX.muted ? '🔇' : '🔊';
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !e.repeat && (gameState === 'racing' || gameState === 'countdown')) {
+        e.preventDefault();
+        btnTap.classList.add('pressed');
+        triggerTap();
+      }
+    });
+    window.addEventListener('keyup', e => {
+      if (e.code === 'Space') btnTap.classList.remove('pressed');
+    });
+
+    // Autenticação Anônima / Custom Token
+    async function initAuth() {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        document.getElementById('auth-status').textContent = '✅ Pronto para correr online!';
+        document.getElementById('btn-create-room').disabled = false;
+        document.getElementById('btn-join-room').disabled = false;
+      } catch (e) {
+        document.getElementById('auth-status').textContent = 'Erro ao conectar. Recarregue a página.';
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      initScenery();
+      resizeCanvas();
+      initAuth();
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
